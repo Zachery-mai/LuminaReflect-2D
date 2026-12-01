@@ -1,0 +1,22 @@
+{
+    "name": "Lumina.Tests.PlayMode",
+    "rootNamespace": "Lumina.Tests.PlayMode",
+    "references": [
+        "Lumina.OpticsCore",
+        "Lumina.GameplayLogic",
+        "Lumina.RenderingVFX",
+        "Lumina.LevelsUI",
+        "UnityEngine.UI"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "autoReferenced": false
+}

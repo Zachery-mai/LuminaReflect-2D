@@ -1,0 +1,32 @@
+# Unity 生成的缓存、构建中间文件及本机编辑器状态
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE 在本机生成的工程文件
+/.vs/
+/.vscode/
+/.idea/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+/*.userprefs
+
+# 保留 README 中链接的 Windows 发行包
+/Build/
+/Builds/*
+!/Builds/LuminaReflect-Windows-x64.zip
+
+# 本地工具配置与凭据
+/.agents/
+/.codex/
+/.aws/
+/.env
+/.env.local
+.DS_Store
+Thumbs.db

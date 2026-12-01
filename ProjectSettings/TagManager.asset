@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags: []
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - 
+  - OpticalSurface
+  - Obstacle
+  - Interactable
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: Background
+    uniqueID: 1280442369
+    locked: 0
+  - name: Constraints
+    uniqueID: 1280442370
+    locked: 0
+  - name: Obstacles
+    uniqueID: 1280442371
+    locked: 0
+  - name: Optics
+    uniqueID: 1280442372
+    locked: 0
+  - name: LaserGlow
+    uniqueID: 1280442373
+    locked: 0
+  - name: LaserCore
+    uniqueID: 1280442374
+    locked: 0
+  - name: VFX
+    uniqueID: 1280442375
+    locked: 0
+  - name: MathOverlay
+    uniqueID: 1280442376
+    locked: 0
+  - name: InteractionGizmos
+    uniqueID: 1280442377
+    locked: 0
+  - name: WorldUI
+    uniqueID: 1280442378
+    locked: 0
+  m_RenderingLayers:
+  - Default

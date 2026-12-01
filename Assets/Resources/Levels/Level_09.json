@@ -1,0 +1,161 @@
+{
+  "id": 9,
+  "title": "双锁连环",
+  "chapter": "机关篇",
+  "tutorial": "两条支路分别为对方开门。让下路折回并再次照到左上镜面，维持两只开关同时点亮。",
+  "parMoves": 3,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.65, "y": -1.8},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "White",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "BeamSplitter",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.12},
+      "initialPos": {"x": -3.9575736, "y": -1.8424264},
+      "solutionPos": {"x": -3.9575736, "y": -1.8424264},
+      "initialAngleDeg": 45.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.48, "y": 0.14},
+      "initialPos": {"x": -4.0494975, "y": 2.5494975},
+      "solutionPos": {"x": -4.0494975, "y": 2.5494975},
+      "initialAngleDeg": -110.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 2.5494975, "y": 2.5494975},
+      "solutionPos": {"x": 2.5494975, "y": 2.5494975},
+      "initialAngleDeg": 110.0,
+      "solutionAngleDeg": 135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    },
+    {
+      "id": 13,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 4.1711255, "y": -1.8181173},
+      "solutionPos": {"x": 4.1711255, "y": -1.8181173},
+      "initialAngleDeg": 50.0,
+      "solutionAngleDeg": 75.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": -0.8660254, "y": 0.5}
+    }
+  ],
+  "obstacles": [],
+  "switches": [
+    {
+      "id": 60,
+      "position": {"x": -4.0, "y": 0.15},
+      "size": {"x": 0.48, "y": 0.48},
+      "requiredColor": "White",
+      "mode": "Hold",
+      "blocksLaser": false
+    },
+    {
+      "id": 61,
+      "position": {"x": 2.3714599, "y": -0.8},
+      "size": {"x": 0.48, "y": 0.48},
+      "requiredColor": "White",
+      "mode": "Hold",
+      "blocksLaser": false
+    }
+  ],
+  "gates": [
+    {
+      "id": 70,
+      "position": {"x": 0.4, "y": 2.5},
+      "size": {"x": 0.22, "y": 1.0},
+      "openPosition": {"x": 0.4, "y": 3.7},
+      "switchIds": [
+        61
+      ],
+      "logic": "Any",
+      "speed": 3.5
+    },
+    {
+      "id": 71,
+      "position": {"x": -2.16, "y": -0.0312813},
+      "size": {"x": 0.8, "y": 0.25},
+      "openPosition": {"x": -3.46, "y": -0.0312813},
+      "switchIds": [
+        60
+      ],
+      "logic": "Any",
+      "speed": 3.5
+    }
+  ],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 2.5, "y": 0.95},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "White",
+      "blocksLaser": true
+    },
+    {
+      "id": 81,
+      "position": {"x": -0.435, "y": -3.0190689},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "White",
+      "blocksLaser": true
+    }
+  ]
+}

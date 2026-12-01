@@ -1,0 +1,11 @@
+{
+    "name": "Lumina.LevelsUI",
+    "rootNamespace": "Lumina.LevelsUI",
+    "references": [
+        "Lumina.OpticsCore",
+        "Lumina.GameplayLogic",
+        "Lumina.RenderingVFX",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ]
+}

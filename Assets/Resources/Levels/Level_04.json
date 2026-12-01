@@ -1,0 +1,98 @@
+{
+  "id": 4,
+  "title": "光谱之门",
+  "chapter": "光学篇",
+  "tutorial": "让白光先向下穿过红色滤片，再用下方镜面把红光送往靶心。",
+  "parMoves": 2,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.3, "y": 1.85},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "White",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.9505025, "y": 1.8994975},
+      "solutionPos": {"x": -2.9505025, "y": 1.8994975},
+      "initialAngleDeg": 165.0,
+      "solutionAngleDeg": 135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    },
+    {
+      "id": 11,
+      "type": "ColorFilter",
+      "color": "Red",
+      "size": {"x": 1.22, "y": 0.12},
+      "initialPos": {"x": -3.0, "y": -0.2},
+      "solutionPos": {"x": -3.0, "y": -0.2},
+      "initialAngleDeg": 0,
+      "solutionAngleDeg": 0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -3.0494975, "y": -2.0494975},
+      "solutionPos": {"x": -3.0494975, "y": -2.0494975},
+      "initialAngleDeg": -80.0,
+      "solutionAngleDeg": -45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": -1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    }
+  ],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -0.5, "y": 0.95},
+      "size": {"x": 0.42, "y": 4.45},
+      "angleDeg": 0
+    }
+  ],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 5.0, "y": -2.0},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Red",
+      "blocksLaser": true
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "id": 10,
+  "title": "镜廊回响",
+  "chapter": "大师篇",
+  "tutorial": "沿锯齿走廊完成六次连续反射。两块固定镜已经对准，微调其余四块镜面。",
+  "parMoves": 4,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.75, "y": -2.55},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Green",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -4.7505025, "y": -2.5994975},
+      "solutionPos": {"x": -4.7505025, "y": -2.5994975},
+      "initialAngleDeg": 25.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -4.8494975, "y": 1.9994975},
+      "solutionPos": {"x": -4.8494975, "y": 1.9994975},
+      "initialAngleDeg": -135.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -1.3505025, "y": 1.9994975},
+      "solutionPos": {"x": -1.3505025, "y": 1.9994975},
+      "initialAngleDeg": 165.0,
+      "solutionAngleDeg": 135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    },
+    {
+      "id": 13,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -1.4494975, "y": -1.6494975},
+      "solutionPos": {"x": -1.4494975, "y": -1.6494975},
+      "initialAngleDeg": -70.0,
+      "solutionAngleDeg": -45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": -1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 14,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 2.5494975, "y": -1.6494975},
+      "solutionPos": {"x": 2.5494975, "y": -1.6494975},
+      "initialAngleDeg": 45.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 15,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 2.4505025, "y": 2.6994975},
+      "solutionPos": {"x": 2.4505025, "y": 2.6994975},
+      "initialAngleDeg": -105.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    }
+  ],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -3.2, "y": -0.65},
+      "size": {"x": 0.33, "y": 4.55},
+      "angleDeg": 0
+    },
+    {
+      "id": 41,
+      "position": {"x": 0.55, "y": 0.85},
+      "size": {"x": 0.33, "y": 4.25},
+      "angleDeg": 0
+    },
+    {
+      "id": 42,
+      "position": {"x": 4.15, "y": -0.4},
+      "size": {"x": 0.33, "y": 5.35},
+      "angleDeg": 0
+    }
+  ],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 6.1, "y": 2.65},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Green",
+      "blocksLaser": true
+    }
+  ]
+}

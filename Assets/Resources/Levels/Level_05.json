@@ -1,0 +1,100 @@
+{
+  "id": 5,
+  "title": "一分为二",
+  "chapter": "光学篇",
+  "tutorial": "分光镜同时保留直行与反射两束青光，分别调节两路末端的镜面。",
+  "parMoves": 2,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.2, "y": -1.0},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Cyan",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "BeamSplitter",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.12},
+      "initialPos": {"x": -1.9575736, "y": -1.0424264},
+      "solutionPos": {"x": -1.9575736, "y": -1.0424264},
+      "initialAngleDeg": 45.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.0494975, "y": 2.3494975},
+      "solutionPos": {"x": -2.0494975, "y": 2.3494975},
+      "initialAngleDeg": -110.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 3.5494975, "y": -0.9505025},
+      "solutionPos": {"x": 3.5494975, "y": -0.9505025},
+      "initialAngleDeg": 100.0,
+      "solutionAngleDeg": 135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    }
+  ],
+  "obstacles": [],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 5.0, "y": 2.3},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Cyan",
+      "blocksLaser": true
+    },
+    {
+      "id": 81,
+      "position": {"x": 3.5, "y": -3.2},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Cyan",
+      "blocksLaser": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+    "name": "Lumina.GameplayLogic",
+    "rootNamespace": "Lumina.GameplayLogic",
+    "references": [
+        "Lumina.OpticsCore"
+    ]
+}

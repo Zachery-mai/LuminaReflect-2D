@@ -1,0 +1,8 @@
+{
+    "name": "Lumina.RenderingVFX",
+    "rootNamespace": "Lumina.RenderingVFX",
+    "references": [
+        "Lumina.OpticsCore",
+        "Lumina.GameplayLogic"
+    ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": 3,
+  "title": "限角迷廊",
+  "chapter": "入门篇",
+  "tutorial": "第一面镜可在框内移动。利用两面镜的金色限角扇区，经顶部固定镜折返。",
+  "parMoves": 3,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.0, "y": -2.0},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Cyan",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.2505025, "y": -2.5994975},
+      "solutionPos": {"x": -2.9505025, "y": -2.0494975},
+      "initialAngleDeg": 25.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Area",
+        "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": 15,
+        "maxAngleDeg": 75,
+        "areaMin": {"x": -3.6505025, "y": -2.7494975},
+        "areaMax": {"x": -2.0505025, "y": -1.3494975}
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -3.0494975, "y": 1.0494975},
+      "solutionPos": {"x": -3.0494975, "y": 1.0494975},
+      "initialAngleDeg": -135.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 3.0494975, "y": 0.9505025},
+      "solutionPos": {"x": 3.0494975, "y": 0.9505025},
+      "initialAngleDeg": 70.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": 15,
+        "maxAngleDeg": 75
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    }
+  ],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -0.5, "y": -1.7},
+      "size": {"x": 0.33, "y": 4.3},
+      "angleDeg": 0
+    },
+    {
+      "id": 41,
+      "position": {"x": -4.6, "y": 1.45},
+      "size": {"x": 0.33, "y": 3.9},
+      "angleDeg": 0
+    },
+    {
+      "id": 42,
+      "position": {"x": 1.2, "y": 2.8},
+      "size": {"x": 0.33, "y": 1.7},
+      "angleDeg": 0
+    }
+  ],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 3.0, "y": 3.55},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Cyan",
+      "blocksLaser": true
+    }
+  ]
+}

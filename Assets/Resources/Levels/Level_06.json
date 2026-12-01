@@ -1,0 +1,104 @@
+{
+  "id": 6,
+  "title": "折射幽径",
+  "chapter": "光学篇",
+  "tutorial": "蓝光在倾斜玻璃中横移才能穿过狭缝。按 Tab 观察入射、出射法线，再对准两面镜。",
+  "parMoves": 2,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.5, "y": 1.3},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Blue",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "RefractiveBlock",
+      "color": "White",
+      "size": {"x": 1.6, "y": 2.15},
+      "initialPos": {"x": -3.95, "y": 1.3},
+      "solutionPos": {"x": -3.95, "y": 1.3},
+      "initialAngleDeg": 35,
+      "solutionAngleDeg": 35,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 1.0994975, "y": 1.7248306},
+      "solutionPos": {"x": 1.0994975, "y": 1.7248306},
+      "initialAngleDeg": 105.0,
+      "solutionAngleDeg": 135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 1.0005025, "y": -2.2494975},
+      "solutionPos": {"x": 1.0005025, "y": -2.2494975},
+      "initialAngleDeg": -15.0,
+      "solutionAngleDeg": -45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": -1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    }
+  ],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -1.5, "y": -1.1273334},
+      "size": {"x": 0.32, "y": 5.3453332},
+      "angleDeg": 0
+    },
+    {
+      "id": 41,
+      "position": {"x": -1.5, "y": 2.8526666},
+      "size": {"x": 0.32, "y": 2.0946668},
+      "angleDeg": 0
+    }
+  ],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 5.6, "y": -2.2},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Blue",
+      "blocksLaser": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+    "name": "Lumina.OpticsCore",
+    "rootNamespace": "Lumina.OpticsCore",
+    "references": [],
+    "overrideReferences": true,
+    "precompiledReferences": []
+}

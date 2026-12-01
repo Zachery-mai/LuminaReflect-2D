@@ -1,0 +1,220 @@
+{
+  "id": 11,
+  "title": "三原色阵",
+  "chapter": "大师篇",
+  "tutorial": "白光分成三路后分别滤出红、绿、蓝。品红接收器可透光，让同一束蓝光继续抵达青色靶心。",
+  "parMoves": 4,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.6, "y": 0.0},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "White",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "BeamSplitter",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.12},
+      "initialPos": {"x": -4.1575736, "y": -0.0424264},
+      "solutionPos": {"x": -4.1575736, "y": -0.0424264},
+      "initialAngleDeg": 45.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "BeamSplitter",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.12},
+      "initialPos": {"x": -0.8075736, "y": 0.0424264},
+      "solutionPos": {"x": -0.8075736, "y": 0.0424264},
+      "initialAngleDeg": 135.0,
+      "solutionAngleDeg": 135.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    },
+    {
+      "id": 12,
+      "type": "ColorFilter",
+      "color": "Green",
+      "size": {"x": 1.22, "y": 0.12},
+      "initialPos": {"x": -4.2, "y": 1.13},
+      "solutionPos": {"x": -4.2, "y": 1.13},
+      "initialAngleDeg": 0,
+      "solutionAngleDeg": 0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5
+    },
+    {
+      "id": 13,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -4.2494975, "y": 2.8994975},
+      "solutionPos": {"x": -4.2494975, "y": 2.8994975},
+      "initialAngleDeg": -115.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 14,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -0.8994975, "y": -2.3994975},
+      "solutionPos": {"x": -0.8994975, "y": -2.3994975},
+      "initialAngleDeg": -70.0,
+      "solutionAngleDeg": -45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": -1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 15,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 1.2994975, "y": -2.3994975},
+      "solutionPos": {"x": 1.2994975, "y": -2.3994975},
+      "initialAngleDeg": 75.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 16,
+      "type": "ColorFilter",
+      "color": "Blue",
+      "size": {"x": 1.22, "y": 0.12},
+      "initialPos": {"x": 1.25, "y": -0.91},
+      "solutionPos": {"x": 1.25, "y": -0.91},
+      "initialAngleDeg": 0,
+      "solutionAngleDeg": 0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5
+    },
+    {
+      "id": 17,
+      "type": "ColorFilter",
+      "color": "Red",
+      "size": {"x": 1.22, "y": 0.12},
+      "initialPos": {"x": 2.25, "y": 0.0},
+      "solutionPos": {"x": 2.25, "y": 0.0},
+      "initialAngleDeg": 90,
+      "solutionAngleDeg": 90,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5
+    },
+    {
+      "id": 18,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 4.3176148, "y": -0.0181173},
+      "solutionPos": {"x": 4.3176148, "y": -0.0181173},
+      "initialAngleDeg": 55.0,
+      "solutionAngleDeg": 75.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": -0.8660254, "y": 0.5}
+    }
+  ],
+  "obstacles": [],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 1.25, "y": 1.7320508},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Magenta",
+      "blocksLaser": false
+    },
+    {
+      "id": 81,
+      "position": {"x": 1.25, "y": 2.85},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Cyan",
+      "blocksLaser": true
+    }
+  ]
+}

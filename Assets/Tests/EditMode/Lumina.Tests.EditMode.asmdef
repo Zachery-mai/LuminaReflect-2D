@@ -1,0 +1,25 @@
+{
+    "name": "Lumina.Tests.EditMode",
+    "rootNamespace": "Lumina.Tests.EditMode",
+    "references": [
+        "Lumina.OpticsCore",
+        "Lumina.GameplayLogic",
+        "Lumina.RenderingVFX",
+        "Lumina.LevelsUI",
+        "Lumina.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "autoReferenced": false
+}

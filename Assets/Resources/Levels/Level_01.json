@@ -1,0 +1,58 @@
+{
+  "id": 1,
+  "title": "光之初折",
+  "chapter": "入门篇",
+  "tutorial": "选中平面镜，拖动圆点调整角度，让红光向上照亮接收器。",
+  "parMoves": 1,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -5.5, "y": 0.0},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Red",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 0.0494975, "y": -0.0494975},
+      "solutionPos": {"x": 0.0494975, "y": -0.0494975},
+      "initialAngleDeg": 15.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    }
+  ],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -2.5, "y": 1.45},
+      "size": {"x": 0.33, "y": 1.8},
+      "angleDeg": 0
+    }
+  ],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 0.0, "y": 3.0},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Red",
+      "blocksLaser": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+    "name": "Lumina.Editor",
+    "rootNamespace": "Lumina.Editor",
+    "references": [
+        "Lumina.OpticsCore",
+        "Lumina.GameplayLogic",
+        "Lumina.RenderingVFX",
+        "Lumina.LevelsUI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

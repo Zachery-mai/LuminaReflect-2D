@@ -1,0 +1,9 @@
+<linker>
+  <assembly fullname="Unity.InputSystem" ignoreIfMissing="1">
+    <type fullname="UnityEngine.InputSystem.Keyboard" preserve="methods"/>
+    <type fullname="UnityEngine.InputSystem.Mouse" preserve="methods"/>
+    <type fullname="UnityEngine.InputSystem.Pointer" preserve="methods"/>
+    <type fullname="UnityEngine.InputSystem.Controls.ButtonControl" preserve="methods"/>
+    <type fullname="UnityEngine.InputSystem.InputControl`1" preserve="methods"/>
+  </assembly>
+</linker>

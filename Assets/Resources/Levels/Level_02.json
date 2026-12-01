@@ -1,0 +1,87 @@
+{
+  "id": 2,
+  "title": "轨道折返",
+  "chapter": "入门篇",
+  "tutorial": "沿水平虚线滑动第一面镜，再转动上方镜面，使红光绕过两道隔墙。",
+  "parMoves": 2,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.0, "y": -2.0},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Red",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -0.6505025, "y": -2.0494975},
+      "solutionPos": {"x": -1.9505025, "y": -2.0494975},
+      "initialAngleDeg": 45.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180,
+        "railStart": {"x": -3.0505025, "y": -2.0494975},
+        "railEnd": {"x": -0.4505025, "y": -2.0494975}
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.0494975, "y": 1.6494975},
+      "solutionPos": {"x": -2.0494975, "y": 1.6494975},
+      "initialAngleDeg": -105.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    }
+  ],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -4.0, "y": 0.9},
+      "size": {"x": 0.35, "y": 3.4},
+      "angleDeg": 0
+    },
+    {
+      "id": 41,
+      "position": {"x": 1.0, "y": -1.4},
+      "size": {"x": 0.35, "y": 4.0},
+      "angleDeg": 0
+    }
+  ],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 5.5, "y": 1.6},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Red",
+      "blocksLaser": true
+    }
+  ]
+}

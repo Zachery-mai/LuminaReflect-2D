@@ -1,0 +1,114 @@
+{
+  "id": 7,
+  "title": "光控闸门",
+  "chapter": "机关篇",
+  "tutorial": "上路持续照亮开关会拉开下路的门。看准门后的接收器，再调整下路镜面。",
+  "parMoves": 2,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.3, "y": -1.45},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Red",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "BeamSplitter",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.12},
+      "initialPos": {"x": -2.7575736, "y": -1.4924264},
+      "solutionPos": {"x": -2.7575736, "y": -1.4924264},
+      "initialAngleDeg": 45.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.8494975, "y": 2.2994975},
+      "solutionPos": {"x": -2.8494975, "y": 2.2994975},
+      "initialAngleDeg": -100.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 3.2994975, "y": -1.4994975},
+      "solutionPos": {"x": 3.2994975, "y": -1.4994975},
+      "initialAngleDeg": 20.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    }
+  ],
+  "obstacles": [],
+  "switches": [
+    {
+      "id": 60,
+      "position": {"x": 0.95, "y": 2.25},
+      "size": {"x": 0.48, "y": 0.48},
+      "requiredColor": "Red",
+      "mode": "Hold",
+      "blocksLaser": true
+    }
+  ],
+  "gates": [
+    {
+      "id": 70,
+      "position": {"x": 3.25, "y": 0.3},
+      "size": {"x": 1.15, "y": 0.23},
+      "openPosition": {"x": 4.65, "y": 0.3},
+      "switchIds": [
+        60
+      ],
+      "logic": "Any",
+      "speed": 3.5
+    }
+  ],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 3.25, "y": 2.9},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Red",
+      "blocksLaser": true
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "id": 8,
+  "title": "色彩炼金",
+  "chapter": "机关篇",
+  "tutorial": "黄色靶心需要红、绿两束光同时到达。先接通下路的两面镜，再反射上路绿光。",
+  "parMoves": 3,
+  "emitters": [
+    {
+      "id": 1,
+      "position": {"x": -6.4, "y": -2.45},
+      "direction": {"x": 1.0, "y": 0.0},
+      "color": "Red",
+      "energy": 1
+    },
+    {
+      "id": 2,
+      "position": {"x": 6.25, "y": 2.5},
+      "direction": {"x": -1.0, "y": 0.0},
+      "color": "Green",
+      "energy": 1
+    }
+  ],
+  "optics": [
+    {
+      "id": 10,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.5505025, "y": -2.4994975},
+      "solutionPos": {"x": -2.5505025, "y": -2.4994975},
+      "initialAngleDeg": 15.0,
+      "solutionAngleDeg": 45.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": 1.0}
+    },
+    {
+      "id": 11,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -2.6494975, "y": 0.0494975},
+      "solutionPos": {"x": -2.6494975, "y": 0.0494975},
+      "initialAngleDeg": -100.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": 1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 12,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 1.3505025, "y": 2.5494975},
+      "solutionPos": {"x": 1.3505025, "y": 2.5494975},
+      "initialAngleDeg": -110.0,
+      "solutionAngleDeg": -135.0,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": -1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    }
+  ],
+  "obstacles": [],
+  "switches": [],
+  "gates": [],
+  "receivers": [
+    {
+      "id": 80,
+      "position": {"x": 1.4, "y": 0.0},
+      "size": {"x": 0.58, "y": 0.58},
+      "requiredColor": "Yellow",
+      "blocksLaser": true
+    }
+  ]
+}
