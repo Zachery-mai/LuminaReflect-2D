@@ -76,15 +76,24 @@ namespace Lumina.GameplayLogic
             Physics2D.SyncTransforms();
             var filter = new ContactFilter2D { useTriggers = true, useLayerMask = true, layerMask = PickLayers };
             Physics2D.OverlapPoint(point,filter,picked);
-            InteractableOptic best = null;
+            InteractableOptic best = null, gravityCandidate = null;
             foreach (var c in picked)
             {
                 var optic = c.GetComponentInParent<InteractableOptic>();
                 if (!optic || !optic.isActiveAndEnabled || optic.Simulation != Simulation) continue;
+                var surf = optic.GetComponent<OpticalSurfaceBehaviour>();
+                if (surf && surf.SurfaceType == OpticsCore.OpticalSurfaceType.GravityWell)
+                {
+                    float corePick = Mathf.Max(0.85f, surf.EventHorizonRadius * 2.1f);
+                    if (Vector2.Distance(point, surf.WellCenter) <= corePick &&
+                        (!gravityCandidate || optic.OpticId < gravityCandidate.OpticId))
+                        gravityCandidate = optic;
+                    continue;
+                }
                 if (optic.IsSelected) return optic;
                 if (!best || optic.OpticId < best.OpticId) best = optic;
             }
-            return best;
+            return best ? best : gravityCandidate;
         }
         private void SetHover(InteractableOptic optic)
         {

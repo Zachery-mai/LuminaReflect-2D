@@ -36,11 +36,14 @@ namespace Lumina.OpticsCore
         private readonly RayTraceResult result = new RayTraceResult();
         private readonly RayTraceSettings settings;
         private readonly FindSurface find;
+        private readonly Func<IOpticalSurface, IOpticalSurface> findPortal;
         private int nextChain;
 
-        internal RayTraceTraversal(FindSurface find, RayTraceSettings settings)
+        internal RayTraceTraversal(FindSurface find, RayTraceSettings settings,
+            Func<IOpticalSurface, IOpticalSurface> findPortal = null)
         {
             this.find = find;
+            this.findPortal = findPortal;
             this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
             if (settings.MaxBounces < 0 || settings.MaxTotalSegments < 0 ||
                 !OpticalMath.IsFinite(settings.MaxRayDistance) || settings.MaxRayDistance <= 0f ||
@@ -217,16 +220,52 @@ namespace Lumina.OpticsCore
                     ContinueOutside(ray);
                     return;
                 case OpticalSurfaceType.RefractiveBlock:
-                    if (OpticalMath.TryRefract(ray.Dir, hit.Normal, 1f, surface.RefractiveIndex,
+                    Vector2[] polygon = hit.Polygon ?? surface.GetWorldConvexPolygon();
+                    bool dispersive = surface is IDispersiveSurface disp && disp.IsDispersive;
+                    float dispStrength = dispersive ? ((IDispersiveSurface)surface).DispersionStrength : 0f;
+                    LaserColor[] channels = dispersive ? OpticalMath.SplitPrimaries(ray.Color) : null;
+                    if (dispersive && channels.Length > 1)
+                    {
+                        if (polygon == null || polygon.Length < 3 || OpticalMath.Winding(polygon) == 0) return;
+                        for (int c = 0; c < channels.Length; c++)
+                        {
+                            LaserColor ch = channels[c];
+                            float n = OpticalMath.DispersionIndex(surface.RefractiveIndex, ch, dispStrength);
+                            Ray branch = ray;
+                            branch.Color = ch;
+                            branch.Chain = -1;
+                            branch.Branch = c;
+                            branch.Energy = ray.Energy * 0.85f;
+                            branch.Visited = new HashSet<(int, Vector2Int, Vector2Int, LaserColor, bool)>(ray.Visited);
+                            if (OpticalMath.TryRefract(branch.Dir, hit.Normal, 1f, n, out Vector2 chDir, out bool chTir))
+                            {
+                                if (c == 0) segment.RefractedAngleDeg = OpticalMath.AngleDeg(chDir, -hit.Normal);
+                                branch.Dir = chDir;
+                                branch.Interior = OpticalMath.TraceInsideConvexPolygon(polygon, branch.Start, chDir,
+                                    n, settings.MaxTotalSegments, settings.MaxRayDistance).GetEnumerator();
+                                Enqueue(branch);
+                            }
+                            else if (chTir)
+                            {
+                                branch.Dir = OpticalMath.Reflect(branch.Dir, hit.Normal);
+                                branch.Depth++;
+                                ContinueOutside(branch);
+                            }
+                        }
+                        return;
+                    }
+                    float effectiveIndex = dispersive && channels.Length == 1
+                        ? OpticalMath.DispersionIndex(surface.RefractiveIndex, channels[0], dispStrength)
+                        : surface.RefractiveIndex;
+                    if (OpticalMath.TryRefract(ray.Dir, hit.Normal, 1f, effectiveIndex,
                             out Vector2 insideDir, out bool tir))
                     {
-                        Vector2[] polygon = hit.Polygon ?? surface.GetWorldConvexPolygon();
                         if (polygon == null || polygon.Length < 3 || OpticalMath.Winding(polygon) == 0) return;
                         segment.RefractedAngleDeg = OpticalMath.AngleDeg(insideDir, -hit.Normal);
                         ray.Dir = insideDir;
                         ray.Chain = -1;
                         ray.Interior = OpticalMath.TraceInsideConvexPolygon(polygon, ray.Start, insideDir,
-                            surface.RefractiveIndex, settings.MaxTotalSegments, settings.MaxRayDistance).GetEnumerator();
+                            effectiveIndex, settings.MaxTotalSegments, settings.MaxRayDistance).GetEnumerator();
                         Enqueue(ray);
                     }
                     else if (tir)
@@ -238,9 +277,121 @@ namespace Lumina.OpticsCore
                         ContinueOutside(ray);
                     }
                     return;
+                case OpticalSurfaceType.CurvedMirror:
+                    Vector2 cCenter = surface is ICurvedMirrorSurface cm ? cm.MirrorCenter : hit.Point;
+                    float cRadius = surface is ICurvedMirrorSurface cm2 ? cm2.CurvatureRadius : 2.6f;
+                    bool concave = !(surface is ICurvedMirrorSurface cm3) || cm3.IsConcave;
+                    if (!OpticalMath.TryResolveCurvedMirrorNormal(hit.Point, ray.Dir, cCenter,
+                            surface.ReflectiveNormal, cRadius, concave, out Vector2 curvedNormal))
+                    {
+                        segment.HitSurfaceType = OpticalSurfaceType.Absorber;
+                        return;
+                    }
+                    segment.HitNormal = curvedNormal;
+                    ray.Dir = OpticalMath.Reflect(ray.Dir, curvedNormal,
+                        out segment.IncidentAngleDeg, out segment.ReflectedAngleDeg);
+                    ray.Depth++;
+                    ray.Energy *= Mathf.Clamp01(surface.Reflectivity);
+                    ContinueOutside(ray);
+                    return;
+                case OpticalSurfaceType.Portal:
+                    if (surface is IPortalSurface inPortal && findPortal != null)
+                    {
+                        IOpticalSurface linked = findPortal(surface);
+                        if (linked is IPortalSurface outPortal)
+                        {
+                            OpticalMath.TransformThroughPortal(hit.Point, ray.Dir,
+                                inPortal.PortalCenter, inPortal.PortalNormal, inPortal.PortalTangent,
+                                outPortal.PortalCenter, outPortal.PortalNormal, outPortal.PortalTangent,
+                                out Vector2 exitOrigin, out Vector2 exitDir);
+                            ray.Start = exitOrigin;
+                            ray.Dir = exitDir;
+                            ray.Previous = linked;
+                            ray.Chain = -1;
+                            ray.Depth++;
+                            ContinueOutside(ray);
+                        }
+                    }
+                    return;
+                case OpticalSurfaceType.EnergyAmplifier:
+                    float factor = surface is IEnergyAmplifierSurface amp ? Mathf.Max(1f, amp.AmplificationFactor) : 1.65f;
+                    ray.Energy = Mathf.Min(1.5f, ray.Energy * factor);
+                    ContinueOutside(ray);
+                    return;
+                case OpticalSurfaceType.GravityWell:
+                    if (surface is IGravityWellSurface well)
+                    {
+                        var curve = OpticalMath.TraceGravityWellRK4(hit.Point, ray.Dir, well.WellCenter,
+                            well.GravityStrength, well.EventHorizonRadius, well.InfluenceRadius,
+                            44, 0.22f, out Vector2 exitDir, out bool swallowed);
+                        int parentId = segment.SegmentId;
+                        int chainId = segment.ChainId;
+                        Vector2 lastPoint = hit.Point;
+                        for (int k = 1; k < curve.Count; k++)
+                        {
+                            if (result.Segments.Count >= settings.MaxTotalSegments)
+                            {
+                                result.Stats.SegmentLimitReached = true;
+                                return;
+                            }
+                            Vector2 p0 = curve[k - 1], p1 = curve[k];
+                            Vector2 stepVec = p1 - p0;
+                            float stepLen = stepVec.magnitude;
+                            if (stepLen < 1e-5f) continue;
+                            Vector2 stepDir = stepVec / stepLen;
+                            // 若引力场内部存在其他障碍或目标，则提前命中并交回正常交互逻辑。
+                            if (find(p0 + stepDir * settings.RayOriginEpsilon, stepDir, stepLen, surface, out SurfaceIntersection innerHit))
+                            {
+                                var hitSeg = new RaySegment {
+                                    SegmentId = result.Segments.Count, ParentSegmentId = parentId,
+                                    ChainId = chainId, BounceIndex = ray.Depth, EmitterIndex = ray.Emitter,
+                                    BranchIndex = ray.Branch, Color = ray.Color, Energy = ray.Energy,
+                                    Direction = stepDir, StartPoint = p0, EndPoint = innerHit.Point,
+                                    DidHit = true, HitNormal = innerHit.Normal,
+                                    IncidentAngleDeg = OpticalMath.AngleDeg(-stepDir, innerHit.Normal),
+                                    HitSurfaceId = innerHit.Surface.SurfaceId,
+                                    HitSurfaceType = innerHit.Surface.SurfaceType
+                                };
+                                result.Segments.Add(hitSeg);
+                                ray.Parent = hitSeg.SegmentId;
+                                ray.Chain = chainId;
+                                ray.Start = innerHit.Point;
+                                ray.Dir = stepDir;
+                                ray.Previous = innerHit.Surface;
+                                RecordHit(innerHit.Surface.SurfaceId, ray);
+                                Interact(ray, innerHit, ref hitSeg);
+                                result.Segments[hitSeg.SegmentId] = hitSeg;
+                                return;
+                            }
+                            bool isLast = k == curve.Count - 1;
+                            var arcSeg = new RaySegment {
+                                SegmentId = result.Segments.Count, ParentSegmentId = parentId,
+                                ChainId = chainId, BounceIndex = ray.Depth, EmitterIndex = ray.Emitter,
+                                BranchIndex = ray.Branch, Color = ray.Color, Energy = ray.Energy,
+                                Direction = stepDir, StartPoint = p0, EndPoint = p1,
+                                DidHit = isLast && swallowed,
+                                HitSurfaceId = isLast && swallowed ? surface.SurfaceId : -1,
+                                HitSurfaceType = isLast && swallowed ? OpticalSurfaceType.GravityWell : OpticalSurfaceType.None
+                            };
+                            result.Segments.Add(arcSeg);
+                            parentId = arcSeg.SegmentId;
+                            lastPoint = p1;
+                        }
+                        if (!swallowed)
+                        {
+                            ray.Parent = parentId;
+                            ray.Chain = chainId;
+                            ray.Start = lastPoint;
+                            ray.Dir = exitDir;
+                            ray.Previous = surface;
+                            ContinueOutside(ray);
+                        }
+                    }
+                    return;
                 case OpticalSurfaceType.Absorber:
                 case OpticalSurfaceType.Receiver:
                 case OpticalSurfaceType.OpticalSwitch:
+                case OpticalSurfaceType.Hazard:
                     if (!surface.BlocksLaserOnHit) ContinueOutside(ray);
                     return;
             }

@@ -28,8 +28,10 @@ namespace Lumina.Tests.EditMode
                 Assert.That(target.HitPoints, Is.Not.Empty);
                 var hits = report.Solution.Trace.HitSummaries[target.Id];
                 Assert.AreEqual(hits.CombinedColor, target.HitColor);
-                Assert.That(target.HitColor.MatchesRequirement(target.RequiredColor), Is.True);
+                Assert.That(target.HitColor.MatchesRequirement(target.RequiredColor, target.ExactColor), Is.True);
             }
+            Assert.That(report.Initial.AnyHazardTriggered, Is.False);
+            Assert.That(report.Solution.AnyHazardTriggered, Is.False);
         }
 
         [Test]

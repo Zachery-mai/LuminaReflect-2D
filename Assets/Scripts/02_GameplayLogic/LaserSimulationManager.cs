@@ -29,6 +29,7 @@ namespace Lumina.GameplayLogic
         private readonly List<TargetReceiver> receivers = new List<TargetReceiver>();
         private readonly List<OpticalSwitch> switches = new List<OpticalSwitch>();
         private readonly List<LaserGate> gates = new List<LaserGate>();
+        private readonly List<HazardNode> hazards = new List<HazardNode>();
         private readonly List<InteractableOptic> optics = new List<InteractableOptic>();
         private readonly List<EmitterSpec> sources = new List<EmitterSpec>();
         private readonly Queue<(LevelPart part, bool added)> registrationEvents = new Queue<(LevelPart, bool)>();
@@ -44,6 +45,10 @@ namespace Lumina.GameplayLogic
         public event Action<LevelPart, bool> PartRegistrationChanged;
         public event Action LevelRestored;
         public IReadOnlyList<TargetReceiver> Receivers => receivers;
+        public IReadOnlyList<OpticalSwitch> Switches => switches;
+        public IReadOnlyList<LaserGate> Gates => gates;
+        public IReadOnlyList<HazardNode> Hazards => hazards;
+        public bool AnyHazardTriggered { get; private set; }
         public CommandHistory History { get; } = new CommandHistory();
         public LevelRuleEvaluator Rules { get; private set; }
         public InteractableOptic Selected { get; private set; }
@@ -105,6 +110,7 @@ namespace Lumina.GameplayLogic
                 case TargetReceiver r: receivers.Add(r); break;
                 case OpticalSwitch sw: switches.Add(sw); break;
                 case LaserGate g: gates.Add(g); break;
+                case HazardNode h: hazards.Add(h); break;
                 case InteractableOptic o: CheckOpticId(o,o.OpticId); optics.Add(o); break;
             }
             parts.Add(part);
@@ -120,6 +126,7 @@ namespace Lumina.GameplayLogic
                 case TargetReceiver r: receivers.Remove(r); break;
                 case OpticalSwitch sw: switches.Remove(sw); break;
                 case LaserGate g: gates.Remove(g); break;
+                case HazardNode h: hazards.Remove(h); break;
                 case InteractableOptic o:
                     if (Selected == o) Select(null);
                     o.IsHovered = false;
@@ -188,10 +195,20 @@ namespace Lumina.GameplayLogic
                 RecomputedFrames++;
             }
             var result = LastResult;
+            bool anyHazard = false;
+            for (int i = hazards.Count - 1; i >= 0 && i < hazards.Count; i--)
+            {
+                var h = hazards[i];
+                h.Advance(HitColor(h.Surface));
+                anyHazard |= h.IsTriggered;
+                if (!ReferenceEquals(result,LastResult)) return;
+            }
+            AnyHazardTriggered = anyHazard;
             for (int i = receivers.Count - 1; i >= 0 && i < receivers.Count; i--)
             {
                 var r = receivers[i];
-                r.Advance(HitColor(r.Surface),dt);
+                var summary = HitSummary(r.Surface);
+                r.Advance(summary.CombinedColor, summary.TotalEnergy, dt, anyHazard);
                 if (!ReferenceEquals(result,LastResult)) return;
             }
             for (int i = switches.Count - 1; i >= 0 && i < switches.Count; i--)
@@ -202,10 +219,11 @@ namespace Lumina.GameplayLogic
             }
             if (traced) PublishTrace();
             if (isActiveAndEnabled && ReferenceEquals(result,LastResult))
-                Rules.Advance(receivers,History.MoveCount,result.Stats.MaxBounceDepth,result.Stats.ReflectionCount,dt);
+                Rules.Advance(receivers,History.MoveCount,result.Stats.MaxBounceDepth,result.Stats.ReflectionCount,dt,anyHazard);
 
-            LaserColor HitColor(OpticalSurfaceBehaviour s) => s && s.isActiveAndEnabled &&
-                result.HitSummaries.TryGetValue(s.SurfaceId,out var hit) ? hit.CombinedColor : LaserColor.None;
+            SurfaceHitSummary HitSummary(OpticalSurfaceBehaviour s) => s && s.isActiveAndEnabled &&
+                result.HitSummaries.TryGetValue(s.SurfaceId, out var hit) ? hit : default;
+            LaserColor HitColor(OpticalSurfaceBehaviour s) => HitSummary(s).CombinedColor;
         }
 
         /// <summary>在相同发射器、几何和预算下比较后端；不推进游戏时钟或改动当前后端。</summary>
@@ -249,6 +267,8 @@ namespace Lumina.GameplayLogic
             foreach (var gate in gates) gate.ResetState();
             // 状态事件可注销当前元件；逆序推进仍可安全完成其余元件的重置。
             for (int i = switches.Count - 1; i >= 0; i--) if (i < switches.Count) switches[i].ResetState();
+            for (int i = hazards.Count - 1; i >= 0; i--) if (i < hazards.Count) hazards[i].ResetState();
+            AnyHazardTriggered = false;
             for (int i = receivers.Count - 1; i >= 0; i--) if (i < receivers.Count) receivers[i].ResetState();
             MarkDirty();
             ClearTrace();

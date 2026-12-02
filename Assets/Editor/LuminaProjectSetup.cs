@@ -117,12 +117,15 @@ namespace Lumina.Editor
 
             var graphics = SettingsObject("ProjectSettings/GraphicsSettings.asset");
             var included = graphics.FindProperty("m_AlwaysIncludedShaders");
-            var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Shaders/LaserBeam2D.shader");
-            if (!shader) throw new InvalidOperationException("未导入 LaserBeam2D.shader。");
-            bool retained = false;
-            for (int i = 0; i < included.arraySize; i++)
-                retained |= included.GetArrayElementAtIndex(i).objectReferenceValue == shader;
-            if (!retained) included.GetArrayElementAtIndex(included.arraySize++).objectReferenceValue = shader;
+            foreach (var shaderPath in new[] { "Assets/Shaders/LaserBeam2D.shader", "Assets/Shaders/AstralBackdrop2D.shader" })
+            {
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath);
+                if (!shader) throw new InvalidOperationException("未导入 " + shaderPath);
+                bool retained = false;
+                for (int i = 0; i < included.arraySize; i++)
+                    retained |= included.GetArrayElementAtIndex(i).objectReferenceValue == shader;
+                if (!retained) included.GetArrayElementAtIndex(included.arraySize++).objectReferenceValue = shader;
+            }
             graphics.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssetIfDirty(graphics.targetObject);
         }

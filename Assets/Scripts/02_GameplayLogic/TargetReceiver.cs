@@ -10,11 +10,18 @@ namespace Lumina.GameplayLogic
     public sealed class TargetReceiver : LevelPart
     {
         public LaserColor RequiredColor = LaserColor.None;
+        public bool ExactColor;
+        [Min(0f)] public float MinRequiredEnergy;
         [Min(.001f)] public float ChargeDuration = .55f;
         public bool RequiredForClear = true;
         public float ChargeProgress { get; private set; }
         public bool IsCharged => ChargeProgress >= 1f;
         public bool IsLit { get; private set; }
+        public bool IsWrongColorLit { get; private set; }
+        public bool IsUnderpowered { get; private set; }
+        public bool IsBlockedByHazard { get; private set; }
+        public LaserColor LastHitColor { get; private set; }
+        public float LastHitEnergy { get; private set; }
         public OpticalSurfaceBehaviour Surface { get; private set; }
         public event Action<bool> ChargeStateChanged;
 
@@ -23,10 +30,20 @@ namespace Lumina.GameplayLogic
             Surface = GetComponent<OpticalSurfaceBehaviour>();
             Surface.SurfaceType = OpticalSurfaceType.Receiver;
         }
-        public void Advance(LaserColor combined, float dt)
+        public void Advance(LaserColor combined, float dt) => Advance(combined, 1f, dt, false);
+        public void Advance(LaserColor combined, float dt, bool blockedByHazard) => Advance(combined, 1f, dt, blockedByHazard);
+
+        public void Advance(LaserColor combined, float energy, float dt, bool blockedByHazard)
         {
-            IsLit = combined.MatchesRequirement(RequiredColor);
-            SetCharge(NextCharge(ChargeProgress,IsLit,ChargeDuration,dt));
+            LastHitColor = combined;
+            LastHitEnergy = energy;
+            IsBlockedByHazard = blockedByHazard;
+            bool colorMatched = combined.MatchesRequirement(RequiredColor, ExactColor);
+            bool energyMatched = MinRequiredEnergy <= 0f || energy >= MinRequiredEnergy - 0.01f;
+            IsWrongColorLit = combined != LaserColor.None && !colorMatched;
+            IsUnderpowered = colorMatched && !energyMatched;
+            IsLit = !blockedByHazard && colorMatched && energyMatched;
+            SetCharge(NextCharge(ChargeProgress, IsLit, ChargeDuration, dt));
         }
         /// <summary>按同一帧时长推进充能或失光回落，供游戏与离线校验共用。</summary>
         public static float NextCharge(float charge, bool lit, float duration, float dt)
@@ -40,6 +57,15 @@ namespace Lumina.GameplayLogic
             ChargeProgress = value;
             if (old != IsCharged) ChargeStateChanged?.Invoke(IsCharged);
         }
-        public void ResetState() { IsLit = false; SetCharge(0f); }
+        public void ResetState()
+        {
+            IsLit = false;
+            IsWrongColorLit = false;
+            IsUnderpowered = false;
+            IsBlockedByHazard = false;
+            LastHitColor = LaserColor.None;
+            LastHitEnergy = 0f;
+            SetCharge(0f);
+        }
     }
 }

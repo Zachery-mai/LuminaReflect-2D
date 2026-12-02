@@ -87,6 +87,19 @@ namespace Lumina.Tests.PlayMode
                         Assert.AreEqual(angle > 41.811f, diagonal.IsTotalInternalReflection);
                         CheckComparison(lab);
                     }
+
+                    lab.SelectPreset(4);
+                    simulation.Tick(0);
+                    var exitRays = simulation.LastResult.Segments
+                        .Where(s => !s.IsInternalRefraction && s.ParentSegmentId >= 0)
+                        .ToArray();
+                    Assert.IsTrue(exitRays.Any(s => s.Color == LaserColor.Red));
+                    Assert.IsTrue(exitRays.Any(s => s.Color == LaserColor.Green));
+                    Assert.IsTrue(exitRays.Any(s => s.Color == LaserColor.Blue));
+                    var redDir = exitRays.First(s => s.Color == LaserColor.Red).Direction;
+                    var blueDir = exitRays.First(s => s.Color == LaserColor.Blue).Direction;
+                    Assert.Greater(Vector2.Angle(redDir, blueDir), 5f, "白光色散应产生明显红蓝出射角分离");
+                    CheckComparison(lab);
                 }
 
                 lab.enabled = false;

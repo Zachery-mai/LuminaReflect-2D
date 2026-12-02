@@ -2,8 +2,8 @@
   "id": 9,
   "title": "双锁连环",
   "chapter": "机关篇",
-  "tutorial": "两条支路分别为对方开门。让下路折回并再次照到左上镜面，维持两只开关同时点亮。",
-  "parMoves": 3,
+  "tutorial": "上方闸门需两只开关同时激活（AND 互锁）才会打开！调节斜射镜面与右上轨道镜，并避开危险核。",
+  "parMoves": 4,
   "emitters": [
     {
       "id": 1,
@@ -42,7 +42,7 @@
       "size": {"x": 1.48, "y": 0.14},
       "initialPos": {"x": -4.0494975, "y": 2.5494975},
       "solutionPos": {"x": -4.0494975, "y": 2.5494975},
-      "initialAngleDeg": -110.0,
+      "initialAngleDeg": -105.0,
       "solutionAngleDeg": -135.0,
       "interactive": true,
       "constraints": {
@@ -61,13 +61,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 2.5494975, "y": 2.5494975},
+      "initialPos": {"x": 3.8494975, "y": 2.5494975},
       "solutionPos": {"x": 2.5494975, "y": 2.5494975},
-      "initialAngleDeg": 110.0,
+      "initialAngleDeg": 100.0,
       "solutionAngleDeg": 135.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": 1.4494975, "y": 2.5494975},
+        "railEnd": {"x": 4.3494975, "y": 2.5494975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -125,9 +127,10 @@
       "size": {"x": 0.22, "y": 1.0},
       "openPosition": {"x": 0.4, "y": 3.7},
       "switchIds": [
+        60,
         61
       ],
-      "logic": "Any",
+      "logic": "All",
       "speed": 3.5
     },
     {
@@ -142,12 +145,29 @@
       "speed": 3.5
     }
   ],
+  "hazards": [
+    {
+      "id": 90,
+      "position": {"x": 0.4, "y": -0.75},
+      "size": {"x": 0.56, "y": 0.56},
+      "angleDeg": 0,
+      "blocksLaser": true
+    },
+    {
+      "id": 91,
+      "position": {"x": 5.3, "y": 0.85},
+      "size": {"x": 0.56, "y": 0.56},
+      "angleDeg": 0,
+      "blocksLaser": true
+    }
+  ],
   "receivers": [
     {
       "id": 80,
       "position": {"x": 2.5, "y": 0.95},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "White",
+      "exactColor": false,
       "blocksLaser": true
     },
     {
@@ -155,6 +175,7 @@
       "position": {"x": -0.435, "y": -3.0190689},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "White",
+      "exactColor": false,
       "blocksLaser": true
     }
   ]

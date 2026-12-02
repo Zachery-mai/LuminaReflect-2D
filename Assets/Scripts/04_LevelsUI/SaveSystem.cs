@@ -17,7 +17,7 @@ namespace Lumina.LevelsUI
         {
             public int version = 1, resumeLevel = 1;
             public float volume = .65f;
-            public bool snapEnabled = true, telemetryEnabled, demoUnlock;
+            public bool snapEnabled = true, bgmEnabled = true, telemetryEnabled, demoUnlock;
             public Progress[] levels;
         }
 
@@ -93,6 +93,11 @@ namespace Lumina.LevelsUI
         {
             get => data.snapEnabled;
             set { if (value==data.snapEnabled) return; data.snapEnabled=value; NotifySettings(); }
+        }
+        public bool BgmEnabled
+        {
+            get => data.bgmEnabled;
+            set { if (value==data.bgmEnabled) return; data.bgmEnabled=value; NotifySettings(); }
         }
         public bool TelemetryEnabled
         {

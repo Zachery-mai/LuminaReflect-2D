@@ -1,9 +1,9 @@
 {
   "id": 6,
-  "title": "折射幽径",
+  "title": "折射禁区",
   "chapter": "光学篇",
-  "tutorial": "蓝光在倾斜玻璃中横移才能穿过狭缝。按 Tab 观察入射、出射法线，再对准两面镜。",
-  "parMoves": 2,
+  "tutorial": "蓝光经倾斜玻璃折射横移穿过狭缝；斜直瞄准会被危险核阻断，请移动并调节下方轨道镜绕行。",
+  "parMoves": 3,
   "emitters": [
     {
       "id": 1,
@@ -59,13 +59,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 1.0005025, "y": -2.2494975},
+      "initialPos": {"x": 2.4005025, "y": -2.2494975},
       "solutionPos": {"x": 1.0005025, "y": -2.2494975},
-      "initialAngleDeg": -15.0,
+      "initialAngleDeg": -10.0,
       "solutionAngleDeg": -45.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": 0.0005025, "y": -2.2494975},
+        "railEnd": {"x": 2.8005025, "y": -2.2494975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -92,12 +94,22 @@
   ],
   "switches": [],
   "gates": [],
+  "hazards": [
+    {
+      "id": 90,
+      "position": {"x": 3.2, "y": -0.15},
+      "size": {"x": 0.62, "y": 0.62},
+      "angleDeg": 0,
+      "blocksLaser": true
+    }
+  ],
   "receivers": [
     {
       "id": 80,
       "position": {"x": 5.6, "y": -2.2},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "Blue",
+      "exactColor": false,
       "blocksLaser": true
     }
   ]

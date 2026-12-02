@@ -43,13 +43,17 @@ Shader "Lumina/LaserBeam2D"
             {
                 half4 texel = tex2D(_MainTex, i.uv);
                 float edge = saturate(1.0 - abs(2.0 * i.uv.y - 1.0));
-                float falloff = edge * edge * (3.0 - 2.0 * edge);
-                float phase = (i.uv.x - _Time.y * _FlowSpeed) * _PulseDensity;
-                float wave = 0.5 + 0.5 * cos(6.2831853 * phase);
-                float pulse = lerp(0.72, 1.0, wave * wave);
+                float falloff = pow(edge, 1.55) * (edge * (3.0 - 2.0 * edge));
+                float coreHot = pow(edge, 6.0);
+                float phase1 = (i.uv.x - _Time.y * _FlowSpeed) * _PulseDensity;
+                float phase2 = (i.uv.x - _Time.y * (_FlowSpeed * 2.15)) * (_PulseDensity * 2.3);
+                float wave1 = 0.5 + 0.5 * cos(6.2831853 * phase1);
+                float wave2 = 0.5 + 0.5 * cos(6.2831853 * phase2);
+                float pulse = lerp(0.76, 1.18, wave1 * wave1 * 0.72 + wave2 * 0.28);
                 half energy = tex2D(_EnergyTex, float2(saturate(i.uv.x), 0.5)).r;
-                half alpha = lerp(falloff * energy, texel.a, _Textured);
-                return half4(i.color.rgb * texel.rgb * _HDRMultiplier * lerp(pulse, 1.0, _Textured),
+                half alpha = lerp(saturate(falloff + coreHot * 0.35) * energy, texel.a, _Textured);
+                half3 coreTint = lerp(i.color.rgb, half3(1.0, 1.0, 1.0), coreHot * 0.38 * (1.0 - _Textured));
+                return half4(coreTint * texel.rgb * _HDRMultiplier * lerp(pulse, 1.0, _Textured),
                              i.color.a * alpha);
             }
             ENDCG

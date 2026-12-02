@@ -5,10 +5,11 @@ using UnityEngine;
 
 namespace Lumina.OpticsCore
 {
-    /// <summary>光束可能遇到的光学表面。None 表示在射程内未命中。</summary>
+    /// <summary>光束可能遇到的光学表面。含平面/曲面镜、分光、滤色、折射/色散、虫洞、引力透镜、能量放大与危险核。</summary>
     public enum OpticalSurfaceType
     {
-        None, PlaneMirror, BeamSplitter, ColorFilter, RefractiveBlock, Absorber, Receiver, OpticalSwitch
+        None, PlaneMirror, BeamSplitter, ColorFilter, RefractiveBlock, Absorber, Receiver, OpticalSwitch, Hazard,
+        Portal, GravityWell, CurvedMirror, EnergyAmplifier
     }
 
     /// <summary>一次求解的世界空间发射位置、方向、颜色和初始能量。</summary>
@@ -34,7 +35,7 @@ namespace Lumina.OpticsCore
     {
         public float RayOriginEpsilon = 0.0025f;
         public int MaxBounces = 20;
-        public int MaxTotalSegments = 64;
+        public int MaxTotalSegments = 128;
         public float MaxRayDistance = 40f;
         public float MinEnergyThreshold = 0.05f;
         public float SplitterEnergyFactor = 0.55f;

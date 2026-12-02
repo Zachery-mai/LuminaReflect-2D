@@ -159,6 +159,125 @@ namespace Lumina.OpticsCore
             return found;
         }
 
+        /// <summary>2D 虫洞刚体仿射变换：将入射点与方向从入口局部坐标系映射到出口局部坐标系。</summary>
+        public static void TransformThroughPortal(Vector2 hitPoint, Vector2 incomingDir,
+            Vector2 inCenter, Vector2 inNormal, Vector2 inTangent,
+            Vector2 outCenter, Vector2 outNormal, Vector2 outTangent,
+            out Vector2 exitOrigin, out Vector2 exitDirection)
+        {
+            Vector2 nIn = inNormal.normalized, tIn = inTangent.normalized;
+            Vector2 nOut = outNormal.normalized, tOut = outTangent.normalized;
+            // 入射偏移沿入口切向投影并反向镜像，确保穿越虫洞后左右手系一致。
+            float localOffset = Vector2.Dot(hitPoint - inCenter, tIn);
+            float dirT = Vector2.Dot(incomingDir.normalized, tIn);
+            float dirN = Vector2.Dot(incomingDir.normalized, nIn);
+            // 无论从虫洞哪一侧射入，出射方向都从出口法线正向射出，保留入射切向夹角。
+            float forwardComp = Mathf.Abs(dirN);
+            exitDirection = (nOut * forwardComp - tOut * dirT).normalized;
+            if (exitDirection == Vector2.zero) exitDirection = nOut;
+            exitOrigin = outCenter - tOut * localOffset;
+        }
+
+        /// <summary>曲面镜连续法线计算：基于圆弧曲率中心计算击中点的精确局部反射法线。</summary>
+        public static bool TryResolveCurvedMirrorNormal(Vector2 hitPoint, Vector2 incidentDir,
+            Vector2 mirrorCenter, Vector2 baseNormal, float curvatureRadius, bool isConcave, out Vector2 normal)
+        {
+            Vector2 nBase = baseNormal.normalized;
+            float r = Mathf.Max(0.4f, curvatureRadius);
+            // 凹面镜曲率中心在镜面前方 +nBase*r；凸面镜在镜面后方 -nBase*r。
+            Vector2 focalOrigin = mirrorCenter + (isConcave ? nBase : -nBase) * r;
+            Vector2 radial = isConcave ? (focalOrigin - hitPoint) : (hitPoint - focalOrigin);
+            if (radial.sqrMagnitude < 1e-6f) radial = nBase;
+            normal = radial.normalized;
+            if (Vector2.Dot(normal, nBase) < 0.25f) normal = nBase;
+            return Vector2.Dot(incidentDir.normalized, normal) < -0.001f;
+        }
+
+        /// <summary>引力透镜四阶龙格-库塔（RK4）光线步进：返回弯曲折线采样点，并判定是否落入事件视界被吞噬。</summary>
+        public static List<Vector2> TraceGravityWellRK4(Vector2 entryPoint, Vector2 entryDir,
+            Vector2 wellCenter, float strength, float horizonRadius, float influenceRadius,
+            int maxSteps, float stepSize, out Vector2 exitDir, out bool swallowed)
+        {
+            var points = new List<Vector2>(32) { entryPoint };
+            Vector2 pos = entryPoint;
+            Vector2 dir = entryDir.normalized;
+            swallowed = false;
+            float rMaxSq = influenceRadius * influenceRadius * 1.02f;
+            float rHorSq = horizonRadius * horizonRadius;
+            float gm = Mathf.Clamp(strength, 0.05f, 12f);
+
+            Vector2 Accel(Vector2 p)
+            {
+                Vector2 toCenter = wellCenter - p;
+                float distSq = Mathf.Max(toCenter.sqrMagnitude, rHorSq * 0.45f);
+                float dist = Mathf.Sqrt(distSq);
+                // 广义相对论类比有效偏折加速度 a = GM * r_hat / r^2.15（仅保留垂直速度分量以保持光速恒定 c=1）
+                Vector2 g = toCenter / (dist * distSq + 0.08f) * gm;
+                return g;
+            }
+
+            for (int step = 0; step < maxSteps; step++)
+            {
+                // RK4 积分保持单位光速方向
+                Vector2 k1x = dir;
+                Vector2 k1v = Accel(pos);
+                k1v -= Vector2.Dot(k1v, dir) * dir;
+
+                Vector2 d2 = (dir + 0.5f * stepSize * k1v).normalized;
+                Vector2 k2x = d2;
+                Vector2 k2v = Accel(pos + 0.5f * stepSize * k1x);
+                k2v -= Vector2.Dot(k2v, d2) * d2;
+
+                Vector2 d3 = (dir + 0.5f * stepSize * k2v).normalized;
+                Vector2 k3x = d3;
+                Vector2 k3v = Accel(pos + 0.5f * stepSize * k2x);
+                k3v -= Vector2.Dot(k3v, d3) * d3;
+
+                Vector2 d4 = (dir + stepSize * k3v).normalized;
+                Vector2 k4x = d4;
+                Vector2 k4v = Accel(pos + stepSize * k3x);
+                k4v -= Vector2.Dot(k4v, d4) * d4;
+
+                pos += (stepSize / 6f) * (k1x + 2f * k2x + 2f * k3x + k4x);
+                dir = (dir + (stepSize / 6f) * (k1v + 2f * k2v + 2f * k3v + k4v)).normalized;
+                points.Add(pos);
+
+                float distSq = (pos - wellCenter).sqrMagnitude;
+                if (distSq <= rHorSq)
+                {
+                    swallowed = true;
+                    break;
+                }
+                if (step > 1 && distSq >= rMaxSq)
+                    break;
+            }
+            exitDir = dir;
+            return points;
+        }
+
+        /// <summary>按柯西色散规律返回 RGB 三原色对应的有效折射率（红光偏低、蓝光偏高）。</summary>
+        public static float DispersionIndex(float baseIndex, LaserColor primary, float strength)
+        {
+            float s = Mathf.Clamp(strength, 0f, 0.35f);
+            float offset = primary == LaserColor.Red ? -s : primary == LaserColor.Blue ? s * 1.15f : 0f;
+            return Mathf.Max(1.01f, baseIndex + offset);
+        }
+
+        /// <summary>将复色光拆分为所含的独立三原色通道（红/绿/蓝），用于色散分光。</summary>
+        public static LaserColor[] SplitPrimaries(LaserColor color)
+        {
+            int count = ((color & LaserColor.Red) != 0 ? 1 : 0) +
+                        ((color & LaserColor.Green) != 0 ? 1 : 0) +
+                        ((color & LaserColor.Blue) != 0 ? 1 : 0);
+            if (count == 0) return Array.Empty<LaserColor>();
+            var channels = new LaserColor[count];
+            int idx = 0;
+            if ((color & LaserColor.Red) != 0) channels[idx++] = LaserColor.Red;
+            if ((color & LaserColor.Green) != 0) channels[idx++] = LaserColor.Green;
+            if ((color & LaserColor.Blue) != 0) channels[idx++] = LaserColor.Blue;
+            return channels;
+        }
+
         /// <summary>从入射点沿玻璃内方向逐壁求交。每次迭代产生一段，调用方可在任一步剪枝。</summary>
         public static IEnumerable<InternalRayStep> TraceInsideConvexPolygon(IReadOnlyList<Vector2> polygon,
             Vector2 start, Vector2 internalDir, float refractiveIndex, int maxSegments = 64,

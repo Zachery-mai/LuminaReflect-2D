@@ -19,6 +19,7 @@ namespace Lumina.LevelsUI
         public ObstacleData[] obstacles;
         public SwitchData[] switches;
         public GateData[] gates;
+        public HazardData[] hazards;
         public ReceiverData[] receivers;
     }
 
@@ -48,9 +49,17 @@ namespace Lumina.LevelsUI
         public int id;
         public string type, color;
         public bool interactive;
+        public bool fromInventory;
         public Vector2 size, initialPos, solutionPos;
         public Vector2[] polygon;
         public float initialAngleDeg, solutionAngleDeg, refractiveIndex = 1.5f;
+        public bool isDispersive;
+        public float dispersionStrength = 0.09f;
+        public int linkId = 1;
+        public float gravityStrength = 2.6f, eventHorizonRadius = 0.42f, influenceRadius = 2.15f;
+        public float curvatureRadius = 2.4f;
+        public bool isConcave = true;
+        public float amplificationFactor = 1.65f;
         public MovementData constraints;
         // 设计光线：实际入射方向与反射支方向。供每面镜的镀膜法线独立验算。
         public Vector2 referenceIn, referenceOut;
@@ -75,9 +84,15 @@ namespace Lumina.LevelsUI
         public string logic;
         public float speed = 3f;
     }
+    [Serializable] public sealed class HazardData : ObstacleData
+    {
+        public bool blocksLaser = true;
+    }
     [Serializable] public sealed class ReceiverData : ObstacleData
     {
         public string requiredColor;
+        public bool exactColor;
+        public float minRequiredEnergy;
         public bool blocksLaser = true;
         public float chargeDuration = .55f;
     }
@@ -132,6 +147,7 @@ namespace Lumina.LevelsUI
             d.obstacles=d.obstacles??Array.Empty<ObstacleData>();
             d.switches=d.switches??Array.Empty<SwitchData>();
             d.gates=d.gates??Array.Empty<GateData>();
+            d.hazards=d.hazards??Array.Empty<HazardData>();
             foreach (var e in d.emitters)
             {
                 Demand(e!=null,"发射器列表包含空项");
@@ -144,7 +160,9 @@ namespace Lumina.LevelsUI
                 Register(o.id);
                 var type=Named<OpticalSurfaceType>(o.type);
                 Demand(type==OpticalSurfaceType.PlaneMirror || type==OpticalSurfaceType.BeamSplitter ||
-                    type==OpticalSurfaceType.ColorFilter || type==OpticalSurfaceType.RefractiveBlock,"无效光学元件 "+o.id);
+                    type==OpticalSurfaceType.ColorFilter || type==OpticalSurfaceType.RefractiveBlock ||
+                    type==OpticalSurfaceType.Portal || type==OpticalSurfaceType.GravityWell ||
+                    type==OpticalSurfaceType.CurvedMirror || type==OpticalSurfaceType.EnergyAmplifier,"无效光学元件 "+o.id);
                 Demand(o.polygon!=null && o.polygon.Length>=3 || o.size.x>0 && o.size.y>0,"无效光学轮廓 "+o.id);
                 ColorOf(o.color,LaserColor.White);
                 if (!o.interactive)
@@ -175,6 +193,7 @@ namespace Lumina.LevelsUI
                 Demand(gate.switchIds!=null && gate.switchIds.Length>0,"门未连接开关 "+gate.id);
                 foreach (int id in gate.switchIds) Demand(switchIds.Contains(id),"门引用未知开关 "+id);
             }
+            foreach (var hazard in d.hazards) Body(hazard);
             foreach (var target in d.receivers) { Body(target); ColorOf(target.requiredColor,LaserColor.None); }
         }
     }

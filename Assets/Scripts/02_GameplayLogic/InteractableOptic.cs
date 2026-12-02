@@ -53,17 +53,42 @@ namespace Lumina.GameplayLogic
             MarkDirty();
         }
 
-        private bool IsObstacle(Collider2D c) => c && c != Shape && !c.transform.IsChildOf(transform);
+        private bool IsGravityField => surface && surface.SurfaceType == OpticsCore.OpticalSurfaceType.GravityWell;
+
+        private bool IsObstacle(Collider2D c)
+        {
+            if (!c || c == Shape || c.transform.IsChildOf(transform)) return false;
+            // 黑洞引力场外圈为无形力场而非刚体墙；其他元件可自由进入外围引力晕，仅避开事件视界核心。
+            if (c.TryGetComponent<OpticalSurfaceBehaviour>(out var other) &&
+                other.SurfaceType == OpticsCore.OpticalSurfaceType.GravityWell)
+                return false;
+            return true;
+        }
 
         // OverlapBox 是宽阶段；多边形、旋转盒和偏置盒以真实形状距离做窄阶段判定。
         private float Clearance(float margin)
         {
+            if (IsGravityField) return GravityCoreClearance(transform.position, margin);
             var bounds = Shape.bounds;
             Physics2D.OverlapBox(bounds.center, (Vector2)bounds.size + Vector2.one * (2f * margin),
                 0f,Filter,overlaps);
             float nearest = float.PositiveInfinity;
             foreach (var c in overlaps)
                 if (IsObstacle(c)) nearest = Mathf.Min(nearest,Shape.Distance(c).distance);
+            return nearest;
+        }
+
+        private float GravityCoreClearance(Vector2 center, float margin)
+        {
+            float coreR = surface.EventHorizonRadius + 0.08f;
+            Physics2D.OverlapCircle(center, coreR + margin, Filter, overlaps);
+            float nearest = float.PositiveInfinity;
+            foreach (var c in overlaps)
+            {
+                if (!IsObstacle(c)) continue;
+                Vector2 closest = c.ClosestPoint(center);
+                nearest = Mathf.Min(nearest, Vector2.Distance(center, closest) - coreR);
+            }
             return nearest;
         }
 
@@ -79,6 +104,7 @@ namespace Lumina.GameplayLogic
             Vector2 delta = end - start;
             float length = delta.magnitude;
             if (length < Skin) return start;
+            if (IsGravityField) return end;
             Vector2 dir = delta / length;
             Shape.Cast(dir,Filter,hits,length,false);
             float travel = length;

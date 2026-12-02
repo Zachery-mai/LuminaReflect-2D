@@ -4,6 +4,7 @@ using Lumina.GameplayLogic;
 using Lumina.RenderingVFX;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace Lumina.LevelsUI
 {
@@ -24,12 +25,19 @@ namespace Lumina.LevelsUI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ClearInstance() => instance=null;
         public SaveSystem Save { get; private set; }
+        public PlayModeKind ActiveMode { get; private set; } = PlayModeKind.Campaign;
         public int CurrentLevel { get; private set; } = 1;
+        public int CurrentSubIndex { get; private set; } = 1;
+        public int EndlessStreak { get; private set; }
+        public int EndlessSeed { get; private set; } = 20261201;
+        public LevelData CustomEditorLevel { get; set; }
         public bool StartInLevelSelect { get; private set; }
         private LevelLoader activeLoader;
         private LaserSimulationManager activeSimulation;
         private Scene opticalScene;
         private bool loading;
+        private Image fadeCurtain;
+        private float fadeAlpha;
 
         private void Awake()
         {
@@ -40,6 +48,35 @@ namespace Lumina.LevelsUI
             UseSave(new SaveSystem());
             SceneManager.sceneLoaded+=SceneLoaded;
             SceneManager.sceneUnloaded+=SceneUnloaded;
+        }
+        private void Update()
+        {
+            if (!fadeCurtain || fadeAlpha<=0f) return;
+            fadeAlpha=Mathf.MoveTowards(fadeAlpha,0f,Time.unscaledDeltaTime*3.6f);
+            var c=RuntimeUIBuilder.Ink; c.a=fadeAlpha;
+            fadeCurtain.color=c;
+            if (fadeAlpha<=0f) fadeCurtain.gameObject.SetActive(false);
+        }
+        private void TriggerFadeIn()
+        {
+            if (!fadeCurtain)
+            {
+                var go=new GameObject("Transition Curtain",typeof(RectTransform),typeof(Canvas));
+                go.transform.SetParent(transform,false);
+                var c=go.GetComponent<Canvas>();
+                c.renderMode=RenderMode.ScreenSpaceOverlay;
+                c.sortingOrder=999;
+                var imgGo=new GameObject("Overlay",typeof(RectTransform),typeof(Image));
+                imgGo.transform.SetParent(go.transform,false);
+                var r=imgGo.GetComponent<RectTransform>();
+                r.anchorMin=Vector2.zero; r.anchorMax=Vector2.one; r.offsetMin=r.offsetMax=Vector2.zero;
+                fadeCurtain=imgGo.GetComponent<Image>();
+                fadeCurtain.raycastTarget=false;
+            }
+            fadeAlpha=.85f;
+            var tint=RuntimeUIBuilder.Ink; tint.a=fadeAlpha;
+            fadeCurtain.color=tint;
+            fadeCurtain.gameObject.SetActive(true);
         }
         private void OnDestroy()
         {
@@ -55,6 +92,7 @@ namespace Lumina.LevelsUI
             loading=false;
             opticalScene=scene;
             ApplySettings();
+            TriggerFadeIn();
         }
         private void SceneUnloaded(Scene scene)
         {
@@ -81,7 +119,11 @@ namespace Lumina.LevelsUI
             activeSimulation=null;
             activeLoader=null;
         }
-        private void LevelChanged(LevelData level) => CurrentLevel=level.id;
+        private void LevelChanged(LevelData level)
+        {
+            if (ActiveMode == PlayModeKind.Campaign && level.id >= 1 && level.id <= LevelCatalog.Count)
+                CurrentLevel = level.id;
+        }
         /// <summary>切换进度档案；离线验证可使用临时目录，和玩家存档隔离。</summary>
         public void UseSave(SaveSystem replacement)
         {
@@ -94,27 +136,73 @@ namespace Lumina.LevelsUI
         }
         private void Cleared(LevelClearStats stats)
         {
-            if (activeLoader && activeLoader.Current!=null)
-                Save.RecordClear(activeLoader.Current.id,stats.Stars,stats.Moves);
+            if (ActiveMode == PlayModeKind.Campaign && activeLoader && activeLoader.Current != null &&
+                activeLoader.Current.id >= 1 && activeLoader.Current.id <= LevelCatalog.Count)
+                Save.RecordClear(activeLoader.Current.id, stats.Stars, stats.Moves);
+            else if (ActiveMode == PlayModeKind.Endless)
+                EndlessStreak++;
         }
         public void ApplySettings()
         {
             if (!opticalScene.IsValid() || !opticalScene.isLoaded) return;
             foreach (var root in opticalScene.GetRootGameObjects())
             {
-                foreach (var audio in root.GetComponentsInChildren<ProceduralAudioManager>(true)) audio.Volume=Save.Volume;
+                foreach (var audio in root.GetComponentsInChildren<ProceduralAudioManager>(true))
+                {
+                    audio.Volume = Save.Volume;
+                    audio.BgmEnabled = Save.BgmEnabled;
+                }
                 foreach (var input in root.GetComponentsInChildren<OpticalInputController>(true)) input.SnapEnabled=Save.SnapEnabled;
             }
         }
         public void OpenGameplay(int id)
         {
             if (loading || !Save.IsUnlocked(id)) return;
-            CurrentLevel=id;
+            ActiveMode = PlayModeKind.Campaign;
+            CurrentLevel = id;
             Save.Remember(id);
-            StartInLevelSelect=false;
-            Time.timeScale=1;
-            if (activeLoader && activeLoader.gameObject.scene==SceneManager.GetActiveScene())
+            StartInLevelSelect = false;
+            Time.timeScale = 1;
+            if (activeLoader && activeLoader.gameObject.scene == SceneManager.GetActiveScene())
                 activeLoader.LoadLevel(id);
+            else Navigate(GameplayScene);
+        }
+        public void OpenTutorial(int index = 1)
+        {
+            if (loading) return;
+            ActiveMode = PlayModeKind.Tutorial;
+            CurrentSubIndex = Mathf.Clamp(index, 1, TutorialAcademyCatalog.Count);
+            StartInLevelSelect = false;
+            EnterActiveGameplay();
+        }
+        public void OpenAstral(int index = 1)
+        {
+            if (loading) return;
+            ActiveMode = PlayModeKind.Astral;
+            CurrentSubIndex = Mathf.Clamp(index, 1, AstralModeCatalog.Count);
+            StartInLevelSelect = false;
+            EnterActiveGameplay();
+        }
+        public void OpenEndless(bool newRun = false)
+        {
+            if (loading) return;
+            ActiveMode = PlayModeKind.Endless;
+            if (newRun) { EndlessStreak = 0; EndlessSeed = Environment.TickCount; }
+            StartInLevelSelect = false;
+            EnterActiveGameplay();
+        }
+        public void OpenEditor()
+        {
+            if (loading) return;
+            ActiveMode = PlayModeKind.Editor;
+            StartInLevelSelect = false;
+            EnterActiveGameplay();
+        }
+        private void EnterActiveGameplay()
+        {
+            Time.timeScale = 1;
+            if (activeLoader && activeLoader.gameObject.scene == SceneManager.GetActiveScene())
+                activeLoader.LoadFromFlow();
             else Navigate(GameplayScene);
         }
         public void ContinueGame() => OpenGameplay(Save.ResumeLevel);

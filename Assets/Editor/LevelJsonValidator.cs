@@ -170,6 +170,7 @@ namespace Lumina.Editor
                 InWorld(gate.openPosition, $"gates #{gate.id}.openPosition");
                 Demand(gate.speed > 0, $"gates #{gate.id}.speed", "门速必须为正");
             }
+            foreach (var hazard in level.hazards) InWorld(hazard.position, $"hazards #{hazard.id}.position");
             foreach (var target in level.receivers)
             {
                 InWorld(target.position, $"receivers #{target.id}.position");

@@ -12,8 +12,11 @@ namespace Lumina.RenderingVFX
     [RequireComponent(typeof(ProceduralAudioManager),typeof(ProceduralSpriteFactory),typeof(LaserSimulationManager))]
     public sealed class SceneVisualStyler : MonoBehaviour
     {
-        public Vector2 GridSize=new Vector2(32,20);
-        private static readonly Color Guide=new Color(.23f,.62f,.71f,.70f), Gold=new Color(1,.73f,.32f,.85f);
+        public Vector2 GridSize=new Vector2(36,22);
+        private static readonly Color Guide=new Color(.91f,.76f,.47f,.62f), Gold=new Color(1,.78f,.38f,.88f);
+        private static readonly int LightCountId=Shader.PropertyToID("_LightCount");
+        private static readonly int LightPosId=Shader.PropertyToID("_LightPos");
+        private static readonly int LightColorId=Shader.PropertyToID("_LightColor");
         private sealed class Panel
         {
             internal Mesh Mesh;
@@ -28,11 +31,14 @@ namespace Lumina.RenderingVFX
         private readonly List<Vector2> uv=new List<Vector2>();
         private readonly List<int> triangles=new List<int>();
         private readonly List<Color32> colors=new List<Color32>();
+        private readonly Vector4[] lightPositions=new Vector4[16];
+        private readonly Vector4[] lightColors=new Vector4[16];
+        private MaterialPropertyBlock backdropBlock;
         private LaserSimulationManager sim;
         private ProceduralSpriteFactory art;
         private Transform root;
         private SpriteRenderer grid;
-        private StrokePool guides,selection,ghost;
+        private StrokePool guides,selection,ghost,auras;
         private InteractableOptic hint;
         private int accentCount;
         private bool dirty;
@@ -44,11 +50,14 @@ namespace Lumina.RenderingVFX
             if (!root)
             {
                 root=VisualGeometry.Child(transform,"Optics laboratory");
-                grid=VisualGeometry.Child(root,"Coordinate grid").gameObject.AddComponent<SpriteRenderer>();
+                grid=VisualGeometry.Child(root,"Astral backdrop").gameObject.AddComponent<SpriteRenderer>();
                 grid.sprite=art.GetSprite(LabSprite.Grid);
-                grid.drawMode=SpriteDrawMode.Tiled;
+                grid.sharedMaterial=art.BackdropMaterial;
+                grid.drawMode=SpriteDrawMode.Simple;
                 grid.sortingLayerName=LuminaSorting.Background;
+                backdropBlock=new MaterialPropertyBlock();
                 guides=new StrokePool(root,art.SolidMaterial,LuminaSorting.Constraints);
+                auras=new StrokePool(root,art.BeamMaterial,LuminaSorting.Constraints);
                 selection=new StrokePool(root,art.SolidMaterial,LuminaSorting.InteractionGizmos);
                 ghost=new StrokePool(root,art.SolidMaterial,LuminaSorting.InteractionGizmos);
             }
@@ -106,6 +115,8 @@ namespace Lumina.RenderingVFX
                 dirty=false;
             }
             if (hint) DrawGhost();
+            UpdateInteractiveAuras();
+            UpdateBackdropLights();
         }
 
         private static LabSprite ShapeArt(OpticalSurfaceBehaviour s)
@@ -113,11 +124,16 @@ namespace Lumina.RenderingVFX
             switch (s.SurfaceType)
             {
                 case OpticalSurfaceType.PlaneMirror: return LabSprite.Mirror;
+                case OpticalSurfaceType.CurvedMirror: return LabSprite.CurvedMirror;
                 case OpticalSurfaceType.BeamSplitter: return LabSprite.Splitter;
                 case OpticalSurfaceType.ColorFilter: return LabSprite.Filter;
                 case OpticalSurfaceType.RefractiveBlock: return LabSprite.Glass;
                 case OpticalSurfaceType.OpticalSwitch: return LabSprite.Switch;
                 case OpticalSurfaceType.Receiver: return LabSprite.Receiver;
+                case OpticalSurfaceType.Hazard: return LabSprite.Hazard;
+                case OpticalSurfaceType.Portal: return LabSprite.Portal;
+                case OpticalSurfaceType.GravityWell: return LabSprite.GravityWell;
+                case OpticalSurfaceType.EnergyAmplifier: return LabSprite.Amplifier;
                 default: return s.GetComponent<LaserGate>() ? LabSprite.Gate : LabSprite.Wall;
             }
         }
@@ -143,7 +159,8 @@ namespace Lumina.RenderingVFX
             renderer.sortingLayerName=kind==LabSprite.Wall || kind==LabSprite.Gate ? LuminaSorting.Obstacles : LuminaSorting.Optics;
             renderer.sharedMaterial=art.SurfaceInk(kind,tint);
             // 镀膜纹理的 +V 对齐精确语义法线，镜背和镜面不会随顶点绕序颠倒。
-            Vector2 up=kind==LabSprite.Mirror || kind==LabSprite.Splitter ? surface.ReflectiveNormal : (Vector2)surface.transform.up;
+            Vector2 up=kind==LabSprite.Mirror || kind==LabSprite.Splitter || kind==LabSprite.CurvedMirror || kind==LabSprite.Portal
+                ? surface.ReflectiveNormal : (Vector2)surface.transform.up;
             if (up.sqrMagnitude<.01f) up=Vector2.up;
             Vector2 right=new Vector2(up.y,-up.x);
             vertices.Clear(); uv.Clear(); triangles.Clear(); colors.Clear();
@@ -165,12 +182,13 @@ namespace Lumina.RenderingVFX
             panel.Mesh.SetUVs(0,uv);
             panel.Mesh.SetColors(colors);
             panel.Mesh.SetTriangles(triangles,0);
-            panel.Rim.enabled=kind==LabSprite.Glass;
+            panel.Rim.enabled=kind==LabSprite.Glass || kind==LabSprite.Hazard;
             if (panel.Rim.enabled)
             {
                 panel.Rim.loop=true;
-                panel.Rim.widthMultiplier=.026f;
-                panel.Rim.startColor=panel.Rim.endColor=new Color(.55f,.91f,1f,.84f);
+                panel.Rim.widthMultiplier=kind==LabSprite.Hazard ? .032f : .026f;
+                panel.Rim.startColor=panel.Rim.endColor=kind==LabSprite.Hazard ?
+                    new Color(1f,.26f,.32f,.90f) : new Color(.55f,.91f,1f,.84f);
                 Outline(panel.Rim,polygon);
             }
         }
@@ -191,11 +209,9 @@ namespace Lumina.RenderingVFX
         private void RefreshArt()
         {
             accentCount=0;
-            grid.size=GridSize;
             grid.transform.position=Vector3.zero;
+            grid.transform.localScale=new Vector3(GridSize.x,GridSize.y,1f);
             guides.Begin(); selection.Begin();
-            guides.Segment(new Vector2(-GridSize.x*.5f,0),new Vector2(GridSize.x*.5f,0),new Color(.35f,.48f,.7f,.52f),.012f);
-            guides.Segment(new Vector2(0,-GridSize.y*.5f),new Vector2(0,GridSize.y*.5f),new Color(.35f,.48f,.7f,.52f),.012f);
             int active=0;
             foreach (var s in sim.Surfaces)
             {
@@ -219,8 +235,49 @@ namespace Lumina.RenderingVFX
                     VisualGeometry.Angle(spec.Direction),new Vector2(.76f,.52f),LuminaSorting.Optics);
             }
             foreach (var optic in sim.Optics) DrawLimits(optic);
+            DrawSwitchGateLinks();
+            DrawPortalLinks();
             for (int i=accentCount;i<accents.Count;i++) accents[i].enabled=false;
             guides.End(); selection.End();
+        }
+        private void DrawPortalLinks()
+        {
+            for (int i=0;i<sim.Surfaces.Count;i++)
+            {
+                var a=sim.Surfaces[i];
+                if (a.SurfaceType!=OpticalSurfaceType.Portal) continue;
+                for (int j=i+1;j<sim.Surfaces.Count;j++)
+                {
+                    var b=sim.Surfaces[j];
+                    if (b.SurfaceType!=OpticalSurfaceType.Portal || b.LinkId!=a.LinkId) continue;
+                    guides.Dashes(a.transform.position,b.transform.position,new Color(.68f,.48f,1f,.45f),.022f);
+                }
+            }
+        }
+        private void DrawSwitchGateLinks()
+        {
+            if (sim.Gates.Count==0 || sim.Switches.Count==0) return;
+            foreach (var gate in sim.Gates)
+            {
+                if (gate.SwitchIds==null) continue;
+                Vector2 gatePos=gate.transform.position;
+                foreach (int id in gate.SwitchIds)
+                {
+                    OpticalSwitch found=null;
+                    foreach (var sw in sim.Switches) if (sw.SwitchId==id) { found=sw; break; }
+                    if (!found) continue;
+                    Vector2 swPos=found.transform.position;
+                    Vector2 elbow=new Vector2(gatePos.x,swPos.y);
+                    Color tint=found.IsActive ? new Color(.35f,1f,.86f,.72f) : new Color(1f,.68f,.24f,.38f);
+                    float w=found.IsActive ? .026f : .016f;
+                    if ((elbow-swPos).sqrMagnitude>.04f && (gatePos-elbow).sqrMagnitude>.04f)
+                    {
+                        guides.Dashes(swPos,elbow,tint,w);
+                        guides.Dashes(elbow,gatePos,tint,w);
+                    }
+                    else guides.Dashes(swPos,gatePos,tint,w);
+                }
+            }
         }
         private void DrawLimits(InteractableOptic optic)
         {
@@ -286,6 +343,76 @@ namespace Lumina.RenderingVFX
             var rotate=Quaternion.Euler(0,0,goal.AngleDeg-pose.AngleDeg);
             ghostVertices.Clear();
             foreach (var vertex in p) ghostVertices.Add(goal.Position+(Vector2)(rotate*(vertex-pose.Position)));
+        }
+        private void UpdateInteractiveAuras()
+        {
+            if (auras==null) return;
+            auras.Begin();
+            if (sim && sim.isActiveAndEnabled)
+            {
+                float t=Time.unscaledTime;
+                foreach (var optic in sim.Optics)
+                {
+                    if (!optic || !optic.isActiveAndEnabled) continue;
+                    bool sel=optic==sim.Selected;
+                    bool hov=optic.IsHovered;
+                    float breathe=.20f+.12f*Mathf.Sin(t*2.6f+optic.OpticId);
+                    Vector2 center=optic.transform.position;
+                    float baseR=optic.Shape ? Mathf.Max(.48f,((Vector2)optic.Shape.bounds.extents).magnitude+.10f) : .55f;
+                    Color tint=sel ? new Color(.36f,.96f,.92f,.52f) : hov ? new Color(1f,.85f,.52f,.46f) : new Color(.92f,.76f,.46f,breathe);
+                    var ring=auras.Take(tint,sel ? .038f : .024f);
+                    ring.loop=true;
+                    VisualGeometry.Arc(ring,center,baseR+(sel ? .04f*Mathf.Sin(t*5f) : 0f),0,360,36);
+                }
+            }
+            auras.End();
+        }
+        private void UpdateBackdropLights()
+        {
+            if (!grid || backdropBlock==null) return;
+            int n=0;
+            void AddLight(Vector2 p,Color c,float radius,float intensity)
+            {
+                if (n>=16) return;
+                lightPositions[n]=new Vector4(p.x,p.y,radius,intensity);
+                lightColors[n]=new Vector4(c.r,c.g,c.b,1f);
+                n++;
+            }
+            if (sim && sim.isActiveAndEnabled)
+            {
+                for (int i=0;i<sim.Emitters.Count;i++)
+                {
+                    var e=sim.Emitters[i];
+                    if (!e.IsOn || e.Color==LaserColor.None) continue;
+                    AddLight(e.ToEmitterSpec().Origin,e.Color.ToUnityColor(),2.1f,0.95f);
+                }
+                var trace=sim.LastResult;
+                if (trace!=null)
+                {
+                    for (int i=0;i<trace.Segments.Count && n<14;i++)
+                    {
+                        var s=trace.Segments[i];
+                        if (!s.DidHit) continue;
+                        bool bright=s.HitSurfaceType==OpticalSurfaceType.PlaneMirror || s.HitSurfaceType==OpticalSurfaceType.BeamSplitter ||
+                            s.HitSurfaceType==OpticalSurfaceType.Receiver || s.HitSurfaceType==OpticalSurfaceType.Hazard;
+                        if (!bright) continue;
+                        Color c=s.HitSurfaceType==OpticalSurfaceType.Hazard ? new Color(1f,.18f,.26f) : s.Color.ToUnityColor();
+                        AddLight(s.EndPoint,c,s.HitSurfaceType==OpticalSurfaceType.Hazard ? 2.4f : 1.75f,
+                            s.HitSurfaceType==OpticalSurfaceType.Hazard ? 1.25f : 0.72f*Mathf.Clamp01(s.Energy+.25f));
+                    }
+                }
+                for (int i=0;i<sim.Receivers.Count && n<16;i++)
+                {
+                    var r=sim.Receivers[i];
+                    if (r.ChargeProgress>.05f)
+                        AddLight(r.transform.position,r.RequiredColor==LaserColor.None ? Color.cyan : r.RequiredColor.ToUnityColor(),
+                            2.5f,0.65f+0.75f*r.ChargeProgress);
+                }
+            }
+            backdropBlock.SetFloat(LightCountId,n);
+            backdropBlock.SetVectorArray(LightPosId,lightPositions);
+            backdropBlock.SetVectorArray(LightColorId,lightColors);
+            grid.SetPropertyBlock(backdropBlock);
         }
         private void DrawGhost()
         {

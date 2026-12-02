@@ -135,6 +135,10 @@ namespace Lumina.RenderingVFX
         {
             strokes.Begin();
             used=0; transmitted.Clear(); occupied.Clear();
+            // X/Y 参考坐标轴仅在 Tab 图形学原理视图下显示，保持常规游戏画面纯净。
+            var axisColor=new Color(.88f,.74f,.46f,.30f);
+            strokes.Segment(new Vector2(-12f,0f),new Vector2(12f,0f),axisColor,.012f);
+            strokes.Segment(new Vector2(0f,-7f),new Vector2(0f,7f),axisColor,.012f);
             if (result!=null)
             {
                 foreach (var child in result.Segments)

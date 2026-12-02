@@ -26,9 +26,13 @@ namespace Lumina.Editor
             public int Id { get; internal set; }
             public Vector2 Position { get; internal set; }
             public LaserColor RequiredColor { get; internal set; }
+            public bool ExactColor { get; internal set; }
+            public float MinRequiredEnergy { get; internal set; }
             public LaserColor HitColor { get; internal set; }
+            public float HitEnergy { get; internal set; }
             public float Charge { get; internal set; }
-            public bool Satisfied => Charge >= 1f && HitColor.MatchesRequirement(RequiredColor);
+            public bool Satisfied => Charge >= 1f && HitColor.MatchesRequirement(RequiredColor, ExactColor) &&
+                (MinRequiredEnergy <= 0f || HitEnergy >= MinRequiredEnergy - 0.01f);
             public Vector2[] HitPoints { get; internal set; }
             public RaySegment? NearestTerminal { get; internal set; }
         }
@@ -38,6 +42,7 @@ namespace Lumina.Editor
         {
             public bool Settled { get; internal set; }
             public bool EverCleared { get; internal set; }
+            public bool AnyHazardTriggered { get; internal set; }
             public int FirstClearFrame { get; internal set; }
             public RayTraceResult FirstClearTrace { get; internal set; }
             public int Frames { get; internal set; }
@@ -48,13 +53,14 @@ namespace Lumina.Editor
             public Dictionary<int, Vector2> GatePositions { get; } = new Dictionary<int, Vector2>();
         }
 
-        /// <summary>初始态任何一帧通关或参考解不能持续点亮所有目标都判为失败。</summary>
+        /// <summary>初始态任何一帧通关或参考解不能持续点亮所有目标或触发危险核都判为失败。</summary>
         public sealed class LevelValidationReport
         {
             public PoseReport Initial { get; internal set; }
             public PoseReport Solution { get; internal set; }
-            public bool Passed => Initial.Settled && !Initial.EverCleared && Solution.Settled &&
-                Solution.EverCleared && Solution.Targets.All(target => target.Satisfied);
+            public bool Passed => Initial.Settled && !Initial.EverCleared && !Initial.AnyHazardTriggered &&
+                Solution.Settled && Solution.EverCleared && !Solution.AnyHazardTriggered &&
+                Solution.Targets.All(target => target.Satisfied);
         }
 
         /// <summary>从中性开关、关闭门和零充能分别推进开局与参考解。调用者可以直接传入测试关卡。</summary>
@@ -156,7 +162,8 @@ namespace Lumina.Editor
         }
 
         // 由 LevelLoader 的单位缩放、零偏移 BoxCollider2D/PolygonCollider2D 构造规则得到同一组世界坐标顶点。
-        private sealed class Surface : IOpticalSurface
+        private sealed class Surface : IOpticalSurface, IDispersiveSurface, IPortalSurface,
+            IGravityWellSurface, ICurvedMirrorSurface, IEnergyAmplifierSurface
         {
             public int SurfaceId { get; }
             public OpticalSurfaceType SurfaceType { get; }
@@ -166,21 +173,49 @@ namespace Lumina.Editor
             public bool IsDoubleSided => SurfaceType == OpticalSurfaceType.BeamSplitter;
             public Vector2 ReflectiveNormal { get; }
             public bool BlocksLaserOnHit { get; }
+            public bool IsDispersive { get; }
+            public float DispersionStrength { get; }
+            public int LinkId { get; }
+            public Vector2 PortalCenter => Position;
+            public Vector2 PortalNormal => ReflectiveNormal;
+            public Vector2 PortalTangent => new Vector2(ReflectiveNormal.y, -ReflectiveNormal.x);
+            public Vector2 WellCenter => Position;
+            public float GravityStrength { get; }
+            public float EventHorizonRadius { get; }
+            public float InfluenceRadius { get; }
+            public Vector2 MirrorCenter => Position;
+            public float CurvatureRadius { get; }
+            public bool IsConcave { get; }
+            public float AmplificationFactor { get; }
             internal Vector2 Position;
             private readonly Vector2[] offsets, points;
 
             internal Surface(int id, OpticalSurfaceType type, Vector2 center, float angle, Vector2 size,
-                Vector2[] polygon = null, LaserColor color = LaserColor.White, float index = 1.5f, bool blocks = true)
+                Vector2[] polygon = null, LaserColor color = LaserColor.White, float index = 1.5f, bool blocks = true,
+                bool dispersive = false, float dispStrength = .09f, int linkId = 1,
+                float gravStrength = .60f, float horizonR = .42f, float inflR = 2.15f,
+                float curvR = 2.4f, bool concave = true, float ampFactor = 1.65f)
             {
                 SurfaceId = id;
                 SurfaceType = type;
                 SurfaceColor = color;
                 RefractiveIndex = Mathf.Max(.01f, index);
                 BlocksLaserOnHit = blocks;
+                IsDispersive = dispersive;
+                DispersionStrength = Mathf.Clamp(dispStrength, 0f, .35f);
+                LinkId = linkId != 0 ? linkId : 1;
+                GravityStrength = Mathf.Clamp(gravStrength > 0f ? gravStrength : .60f, .05f, 12f);
+                EventHorizonRadius = Mathf.Max(.15f, horizonR > 0f ? horizonR : .42f);
+                InfluenceRadius = Mathf.Max(.5f, inflR > 0f ? inflR : 2.15f);
+                CurvatureRadius = Mathf.Max(.4f, curvR > 0f ? curvR : 2.4f);
+                IsConcave = concave;
+                AmplificationFactor = Mathf.Clamp(ampFactor > 1f ? ampFactor : 1.65f, 1f, 3f);
                 Position = center;
                 Vector2 h = size * .5f;
-                var local = polygon != null && polygon.Length >= 3 ? polygon :
-                    new[] { -h, new Vector2(h.x, -h.y), h, new Vector2(-h.x, h.y) };
+                Vector2[] local;
+                if (polygon != null && polygon.Length >= 3) local = polygon;
+                else if (type == OpticalSurfaceType.GravityWell) local = OpticalSurfaceBehaviour.RegularPolygon(16, InfluenceRadius);
+                else local = new[] { -h, new Vector2(h.x, -h.y), h, new Vector2(-h.x, h.y) };
                 var rotation = Quaternion.Euler(0f, 0f, angle);
                 ReflectiveNormal = ((Vector2)(rotation * Vector2.up)).normalized;
                 offsets = local.Select(vertex => (Vector2)(rotation * vertex)).ToArray();
@@ -221,10 +256,15 @@ namespace Lumina.Editor
         {
             var shapes = new List<IOpticalSurface>();
             foreach (var o in level.optics)
+            {
+                if (o.fromInventory && !solution) continue;
                 shapes.Add(new Surface(o.id, EnumName<OpticalSurfaceType>(o.type),
                     solution && o.interactive ? o.solutionPos : o.initialPos,
                     solution && o.interactive ? o.solutionAngleDeg : o.initialAngleDeg, o.size, o.polygon,
-                    ColorOf(o.color, LaserColor.White), o.refractiveIndex > 0f ? o.refractiveIndex : 1.5f));
+                    ColorOf(o.color, LaserColor.White), o.refractiveIndex > 0f ? o.refractiveIndex : 1.5f, true,
+                    o.isDispersive, o.dispersionStrength > 0f ? o.dispersionStrength : .09f, o.linkId,
+                    o.gravityStrength, o.eventHorizonRadius, o.influenceRadius, o.curvatureRadius, o.isConcave, o.amplificationFactor));
+            }
             Surface AddBody(ObstacleData item, OpticalSurfaceType type, bool blocks = true)
             {
                 var shape = new Surface(item.id, type, item.position, item.angleDeg, item.size, blocks: blocks);
@@ -241,9 +281,13 @@ namespace Lumina.Editor
             }
             var gates = level.gates.Select(g => new GateState { Data = g, Logic = EnumName<GateLogic>(g.logic),
                 Shape = AddBody(g, OpticalSurfaceType.Absorber) }).ToArray();
+            var hazardIds = (level.hazards ?? Array.Empty<HazardData>()).Select(h => {
+                AddBody(h, OpticalSurfaceType.Hazard, h.blocksLaser);
+                return h.id;
+            }).ToArray();
             var targets = level.receivers.Select(r => {
                 AddBody(r, OpticalSurfaceType.Receiver, r.blocksLaser);
-                return new TargetReport { Id = r.id, Position = r.position, RequiredColor = ColorOf(r.requiredColor, LaserColor.None) };
+                return new TargetReport { Id = r.id, Position = r.position, RequiredColor = ColorOf(r.requiredColor, LaserColor.None), ExactColor = r.exactColor, MinRequiredEnergy = r.minRequiredEnergy };
             }).ToArray();
             var report = new PoseReport { Targets = targets };
             var sources = level.emitters.Select(e => new EmitterSpec(e.position, e.direction.normalized,
@@ -265,12 +309,19 @@ namespace Lumina.Editor
                 }
                 if (moved || report.Trace == null) report.Trace = engine.TraceAll(sources, settings);
                 LaserColor LightAt(int id) => report.Trace.HitSummaries.TryGetValue(id, out var hit) ? hit.CombinedColor : LaserColor.None;
-                bool stable = true, allFull = targets.Length > 0;
+                float EnergyAt(int id) => report.Trace.HitSummaries.TryGetValue(id, out var hit) ? hit.TotalEnergy : 0f;
+                bool anyHazard = false;
+                for (int i = 0; i < hazardIds.Length; i++)
+                    if (LightAt(hazardIds[i]) != LaserColor.None) { anyHazard = true; break; }
+                report.AnyHazardTriggered = anyHazard;
+                bool stable = true, allFull = targets.Length > 0 && !anyHazard;
                 for (int i = 0; i < targets.Length; i++)
                 {
                     var target = targets[i];
                     target.HitColor = LightAt(target.Id);
-                    bool lit = target.HitColor.MatchesRequirement(target.RequiredColor);
+                    target.HitEnergy = EnergyAt(target.Id);
+                    bool energyOk = target.MinRequiredEnergy <= 0f || target.HitEnergy >= target.MinRequiredEnergy - 0.01f;
+                    bool lit = !anyHazard && target.HitColor.MatchesRequirement(target.RequiredColor, target.ExactColor) && energyOk;
                     float duration = level.receivers[i].chargeDuration;
                     target.Charge = TargetReceiver.NextCharge(target.Charge, lit, duration > 0f ? duration : .55f, FrameTime);
                     stable &= target.Charge == (lit ? 1f : 0f);

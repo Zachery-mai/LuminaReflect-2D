@@ -25,7 +25,15 @@ namespace Lumina.OpticsCore
 
         /// <summary>要求 None 表示任意有光输入；复合色要求其全部分量均已到达。</summary>
         public static bool MatchesRequirement(this LaserColor hitColor, LaserColor requiredColor) =>
-            hitColor != LaserColor.None && (hitColor & requiredColor) == requiredColor;
+            MatchesRequirement(hitColor, requiredColor, false);
+
+        /// <summary>exact 为 true 时要求精确纯色匹配（禁止白光或杂色分量混入）。</summary>
+        public static bool MatchesRequirement(this LaserColor hitColor, LaserColor requiredColor, bool exact)
+        {
+            if (hitColor == LaserColor.None) return false;
+            if (requiredColor == LaserColor.None) return true;
+            return exact ? hitColor == requiredColor : (hitColor & requiredColor) == requiredColor;
+        }
 
         public static string ToChineseName(this LaserColor color)
         {

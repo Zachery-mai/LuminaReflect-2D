@@ -234,9 +234,15 @@ namespace Lumina.Tests.PlayMode
             loader.LoadLevel(7);
             foreach (var mirror in sim.Optics)
             {
+                if (Vector2.Distance(mirror.Pose.Position, mirror.SolutionPose.Position) > .001f)
+                {
+                    input.BeginGesture(mirror.Pose.Position);
+                    input.DragTo(mirror.SolutionPose.Position);
+                    input.EndGesture(true);
+                }
                 sim.Select(mirror);
                 int steps = Mathf.RoundToInt(Mathf.DeltaAngle(mirror.Pose.AngleDeg,mirror.SolutionPose.AngleDeg) / 5);
-                input.RotateSelection(steps);
+                if (steps != 0) input.RotateSelection(steps);
             }
             Advance(70);
             var gate = root.GetComponentInChildren<LaserGate>();

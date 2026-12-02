@@ -67,6 +67,11 @@ namespace Lumina.Editor
                     // 未绑定的门保持关闭。关卡组装器设置本关的开关 ID。
                     t.Component<LaserGate>();
                 });
+                EnsurePrefab(preview, "HazardNode", opticalLayer, t =>
+                {
+                    t.BoxSurface(OpticalSurfaceType.Hazard, .58f, .58f);
+                    t.Component<HazardNode>();
+                });
             }
             finally { EditorSceneManager.ClosePreviewScene(preview); }
             return material;

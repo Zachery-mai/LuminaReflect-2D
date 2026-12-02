@@ -31,7 +31,21 @@ namespace Lumina.OpticsCore
             {
                 foreach (var surface in surfaces) AddSurface(surface);
             }
-            return new RayTraceTraversal(FindHit, settings).Run(emitters, start);
+            return new RayTraceTraversal(FindHit, settings, FindLinkedPortal).Run(emitters, start);
+
+            IOpticalSurface FindLinkedPortal(IOpticalSurface source)
+            {
+                if (!(source is IPortalSurface inPortal)) return null;
+                foreach (var item in geometry)
+                {
+                    if (item.surface.SurfaceType == OpticalSurfaceType.Portal &&
+                        !ReferenceEquals(item.surface, source) &&
+                        item.surface is IPortalSurface outPortal &&
+                        outPortal.LinkId == inPortal.LinkId)
+                        return item.surface;
+                }
+                return null;
+            }
 
             void AddSurface(IOpticalSurface surface)
             {

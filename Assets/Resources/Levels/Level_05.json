@@ -1,9 +1,9 @@
 {
   "id": 5,
-  "title": "一分为二",
+  "title": "双路避险",
   "chapter": "光学篇",
-  "tutorial": "分光镜同时保留直行与反射两束青光，分别调节两路末端的镜面。",
-  "parMoves": 2,
+  "tutorial": "沿轨道移动半透分光镜，使反射与直行两路青光避开中央危险过载核，同时点亮上下两枚青靶。",
+  "parMoves": 4,
   "emitters": [
     {
       "id": 1,
@@ -19,13 +19,15 @@
       "type": "BeamSplitter",
       "color": "White",
       "size": {"x": 1.27, "y": 0.12},
-      "initialPos": {"x": -1.9575736, "y": -1.0424264},
+      "initialPos": {"x": -0.8575736, "y": -1.0424264},
       "solutionPos": {"x": -1.9575736, "y": -1.0424264},
       "initialAngleDeg": 45.0,
       "solutionAngleDeg": 45.0,
-      "interactive": false,
+      "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": -3.3575736, "y": -1.0424264},
+        "railEnd": {"x": -0.5575736, "y": -1.0424264},
         "canRotate": false,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -40,13 +42,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -2.0494975, "y": 2.3494975},
+      "initialPos": {"x": -3.2494975, "y": 2.3494975},
       "solutionPos": {"x": -2.0494975, "y": 2.3494975},
-      "initialAngleDeg": -110.0,
+      "initialAngleDeg": -100.0,
       "solutionAngleDeg": -135.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": -3.6494975, "y": 2.3494975},
+        "railEnd": {"x": -1.4494975, "y": 2.3494975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -78,15 +82,32 @@
       "referenceOut": {"x": 0.0, "y": -1.0}
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": 0.8, "y": -2.35},
+      "size": {"x": 0.34, "y": 2.1},
+      "angleDeg": 0
+    }
+  ],
   "switches": [],
   "gates": [],
+  "hazards": [
+    {
+      "id": 90,
+      "position": {"x": 0.8, "y": 0.85},
+      "size": {"x": 0.62, "y": 0.62},
+      "angleDeg": 0,
+      "blocksLaser": true
+    }
+  ],
   "receivers": [
     {
       "id": 80,
       "position": {"x": 5.0, "y": 2.3},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "Cyan",
+      "exactColor": false,
       "blocksLaser": true
     },
     {
@@ -94,6 +115,7 @@
       "position": {"x": 3.5, "y": -3.2},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "Cyan",
+      "exactColor": false,
       "blocksLaser": true
     }
   ]

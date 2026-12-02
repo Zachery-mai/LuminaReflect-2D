@@ -1,5 +1,7 @@
 // Module 4: 关卡设计、界面与集成测试 (郝欣康)
 using System;
+using System.IO;
+using System.Text;
 using Lumina.GameplayLogic;
 using Lumina.OpticsCore;
 using Lumina.RenderingVFX;
@@ -8,23 +10,27 @@ using UnityEngine.UI;
 
 namespace Lumina.LevelsUI
 {
-    /// <summary>可调的光学实验台。画面跟随选中的后端，仪表在每次光路更新时用相同几何重新测量两个引擎。</summary>
+    /// <summary>可调的光学实验台。支持 6 大图形学实验、双引擎实时误差对照与一键导出 Markdown 实验报告。</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(LaserSimulationManager), typeof(OpticalInputController), typeof(SceneVisualStyler))]
     public sealed class AlgorithmLabController : MonoBehaviour
     {
-        public enum Experiment { Reflection, BounceBudget, SegmentBudget, CriticalAngle }
+        public enum Experiment { Reflection, BounceBudget, SegmentBudget, CriticalAngle, Dispersion, GravityLens }
 
         private static readonly string[] Names = {
-            "单次反射", "双镜反射上限", "分光树段数上限", "折射与临界角"
+            "单次反射", "双镜反射上限", "分光树段数上限", "折射与临界角", "棱镜色散", "引力透镜"
         };
         private static readonly string[] Instructions = {
             "改变入射角，观察镜面法线两侧的角度。",
             "平行镜之间略微倾斜的光束逐次前进。调整反射上限，比较实际达到的深度。",
             "两个平行分光镜不断分出透射支路。此实验关闭能量剪枝，将反射预算提高至 100，单独测量总段数上限。",
-            "空气射入玻璃后，调节光束在斜面内侧的入射角。跨过临界角时，透射光转为全内反射。"
+            "空气射入玻璃后，调节光束在斜面内侧的入射角。跨过临界角时，透射光转为全内反射。",
+            "牛顿三棱镜色散：白光按 RGB 波长不同折射率（nR < nG < nB）分裂成红、绿、蓝三束独立光谱！",
+            "广义相对论类比引力透镜：调节光线瞄准距，观察 RK4 数值积分下的弧形弯曲偏折与黑洞事件视界吞噬！"
         };
         private const float GlassIndex = 1.5f;
+        private const float DispersionIndex = 1.54f;
+        private const float DispersionStrength = 0.09f;
         private static readonly Vector2 MirrorHit = new Vector2(-2.45f, -.7f);
         private static readonly Vector2 PrismEntry = new Vector2(-4.65f, -.25f);
 
@@ -37,7 +43,7 @@ namespace Lumina.LevelsUI
         private TraceBackend previousBackend;
         private Func<Vector2,bool> previousPointerBlock;
         private Canvas canvas;
-        private readonly Button[] presets = new Button[4];
+        private readonly Button[] presets = new Button[6];
         private Button physics, analytical, decrement, increment;
         private Text instructions, parameter, measured, comparison, title;
         private bool started;
@@ -102,6 +108,8 @@ namespace Lumina.LevelsUI
             {
                 case Experiment.BounceBudget: ParameterValue = 20; break;
                 case Experiment.SegmentBudget: ParameterValue = 64; break;
+                case Experiment.Dispersion: ParameterValue = 42; break;
+                case Experiment.GravityLens: ParameterValue = 1.4f; break;
                 default: ParameterValue = 45; break;
             }
             if (started && isActiveAndEnabled) InstallExperiment();
@@ -148,7 +156,13 @@ namespace Lumina.LevelsUI
                     BuildParallelPlates(CurrentExperiment == Experiment.SegmentBudget);
                     break;
                 case Experiment.CriticalAngle:
-                    BuildPrism();
+                    BuildPrism(false);
+                    break;
+                case Experiment.Dispersion:
+                    BuildPrism(true);
+                    break;
+                case Experiment.GravityLens:
+                    BuildGravityLens();
                     break;
             }
             ApplyParameter();
@@ -210,18 +224,48 @@ namespace Lumina.LevelsUI
             }
         }
 
-        private void BuildPrism()
+        private void BuildPrism(bool dispersive)
         {
-            var t = Child("等腰直角棱镜", new Vector2(PrismEntry.x, -1.65f));
-            LuminaPhysicsLayers.Assign(t.gameObject,OpticalSurfaceType.RefractiveBlock);
-            t.gameObject.AddComponent<PolygonCollider2D>().points =
+            if (dispersive)
+            {
+                // 等边三棱镜：白光从左侧斜射进入，色散分裂为红、绿、蓝三束独立出射光谱。
+                var t = Child("色散等边棱镜", new Vector2(-2.85f, -1.65f));
+                LuminaPhysicsLayers.Assign(t.gameObject, OpticalSurfaceType.RefractiveBlock);
+                t.gameObject.AddComponent<PolygonCollider2D>().points =
+                    new[] { new Vector2(-2.1f, 0f), new Vector2(2.1f, 0f), new Vector2(0f, 3.6373f) };
+                var glass = t.gameObject.AddComponent<OpticalSurfaceBehaviour>();
+                glass.SurfaceType = OpticalSurfaceType.RefractiveBlock;
+                glass.RefractiveIndex = DispersionIndex;
+                glass.IsDispersive = true;
+                glass.DispersionStrength = DispersionStrength;
+                source = Emitter(LaserColor.White);
+                Box("光谱观测屏", OpticalSurfaceType.Absorber, new Vector2(2.05f, -0.35f), new Vector2(.14f, 6.8f));
+                return;
+            }
+            var rt = Child("等腰直角棱镜", new Vector2(PrismEntry.x, -1.65f));
+            LuminaPhysicsLayers.Assign(rt.gameObject, OpticalSurfaceType.RefractiveBlock);
+            rt.gameObject.AddComponent<PolygonCollider2D>().points =
                 new[] { Vector2.zero, Vector2.right * 4f, Vector2.up * 4f };
-            var glass = t.gameObject.AddComponent<OpticalSurfaceBehaviour>();
-            glass.SurfaceType = OpticalSurfaceType.RefractiveBlock;
-            glass.RefractiveIndex = GlassIndex;
+            var g = rt.gameObject.AddComponent<OpticalSurfaceBehaviour>();
+            g.SurfaceType = OpticalSurfaceType.RefractiveBlock;
+            g.RefractiveIndex = GlassIndex;
             source = Emitter(LaserColor.Blue);
             Box("透射观测屏", OpticalSurfaceType.Absorber, new Vector2(1.25f, .05f), new Vector2(.13f, 6.2f));
             Box("反射观测屏", OpticalSurfaceType.Absorber, new Vector2(-2.65f, -3.4f), new Vector2(7.8f, .13f));
+        }
+
+        private void BuildGravityLens()
+        {
+            var t = Child("微型黑洞奇点", new Vector2(-2.6f, 0f));
+            LuminaPhysicsLayers.Assign(t.gameObject, OpticalSurfaceType.GravityWell);
+            t.gameObject.AddComponent<PolygonCollider2D>().points = OpticalSurfaceBehaviour.RegularPolygon(16, 2.35f);
+            var well = t.gameObject.AddComponent<OpticalSurfaceBehaviour>();
+            well.SurfaceType = OpticalSurfaceType.GravityWell;
+            well.GravityStrength = 3.2f;
+            well.EventHorizonRadius = .44f;
+            well.InfluenceRadius = 2.35f;
+            source = Emitter(LaserColor.Cyan);
+            Box("引力观测屏", OpticalSurfaceType.Absorber, new Vector2(1.9f, -.3f), new Vector2(.14f, 6.8f));
         }
 
         private void ParameterRange(out float min, out float max, out float step)
@@ -231,6 +275,8 @@ namespace Lumina.LevelsUI
                 case Experiment.Reflection: min = 10; max = 75; step = 5; break;
                 case Experiment.BounceBudget: min = 2; max = 20; step = 2; break;
                 case Experiment.SegmentBudget: min = 8; max = 64; step = 8; break;
+                case Experiment.Dispersion: min = 25; max = 62; step = 2; break;
+                case Experiment.GravityLens: min = .3f; max = 2.2f; step = .15f; break;
                 default: min = 30; max = 60; step = 1; break;
             }
         }
@@ -276,6 +322,18 @@ namespace Lumina.LevelsUI
                     Vector2 airDir = new Vector2(Mathf.Cos(airAngle), Mathf.Sin(airAngle));
                     source.transform.position = PrismEntry - 2.05f * airDir;
                     source.LocalDirection = airDir;
+                    break;
+                case Experiment.Dispersion:
+                    // 左斜边外法线朝向 150°（方向 (-0.866, 0.5)）；入射方向与 -外法线（-30°）夹角为 ParameterValue。
+                    Vector2 hitPoint = new Vector2(-3.90f, 0.1686f);
+                    float dirDeg = -30f + ParameterValue;
+                    Vector2 dispDir = new Vector2(Mathf.Cos(dirDeg * Mathf.Deg2Rad), Mathf.Sin(dirDeg * Mathf.Deg2Rad));
+                    source.transform.position = hitPoint - dispDir * 2.45f;
+                    source.LocalDirection = dispDir;
+                    break;
+                case Experiment.GravityLens:
+                    source.transform.position = new Vector2(-6.75f, ParameterValue);
+                    source.LocalDirection = Vector2.right;
                     break;
             }
         }
@@ -332,6 +390,36 @@ namespace Lumina.LevelsUI
                         break;
                     }
                     break;
+                case Experiment.Dispersion:
+                    float? redDeg = null, greenDeg = null, blueDeg = null;
+                    foreach (var s in result.Segments)
+                    {
+                        if (s.IsInternalRefraction || s.ParentSegmentId < 0) continue;
+                        float a = Mathf.Atan2(s.Direction.y, s.Direction.x) * Mathf.Rad2Deg;
+                        if (s.Color == LaserColor.Red) redDeg = a;
+                        else if (s.Color == LaserColor.Green) greenDeg = a;
+                        else if (s.Color == LaserColor.Blue) blueDeg = a;
+                    }
+                    if (redDeg.HasValue && blueDeg.HasValue)
+                    {
+                        float spread = Mathf.Abs(Mathf.DeltaAngle(redDeg.Value, blueDeg.Value));
+                        measured.text = $"R {redDeg.Value:F1}°  |  G {(greenDeg ?? 0f):F1}°  |  B {blueDeg.Value:F1}°\n总色散角 Δθ = {spread:F2}°";
+                    }
+                    else measured.text = "调节入射角观察三原色色散光谱";
+                    break;
+                case Experiment.GravityLens:
+                    if (result.Segments.Count > 0)
+                    {
+                        var last = result.Segments[result.Segments.Count - 1];
+                        if (last.DidHit && last.HitSurfaceType == OpticalSurfaceType.GravityWell)
+                            measured.text = "⚠ 光束落入黑洞事件视界被吞噬！\n增大瞄准距可形成引力弹弓弧线";
+                        else
+                        {
+                            float bend = Vector2.Angle(Vector2.right, last.Direction);
+                            measured.text = $"RK4 引力弯曲总偏折角 Δθ = {bend:F2}°\n采样弧段数 {result.Segments.Count}";
+                        }
+                    }
+                    break;
             }
         }
 
@@ -339,29 +427,55 @@ namespace Lumina.LevelsUI
         {
             canvas = RuntimeUIBuilder.CreateCanvas(transform, "图形学实验室");
             var frame = RuntimeUIBuilder.Frame(canvas);
-            var header = RuntimeUIBuilder.Box(frame, "实验名称", 42, 36, 570, 83, RuntimeUIBuilder.Surface, false);
-            title = RuntimeUIBuilder.Label(header, string.Empty, 23, 8, 525, 67, 32, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
-            var panel = RuntimeUIBuilder.Box(frame, "实验控制台", 1342, 28, 548, 1024, RuntimeUIBuilder.Surface);
-            RuntimeUIBuilder.Label(panel, "算法实验室", 28, 20, 480, 54, 36, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            var header = RuntimeUIBuilder.GlassPanel(frame, "实验名称", 42, 36, 570, 84, RuntimeUIBuilder.Surface, new Color(RuntimeUIBuilder.Gold.r, RuntimeUIBuilder.Gold.g, RuntimeUIBuilder.Gold.b, 0.42f), false);
+            RuntimeUIBuilder.Box(header, "Accent", 0, 14, 5, 56, RuntimeUIBuilder.Gold, false);
+            title = RuntimeUIBuilder.Label(header, string.Empty, 24, 8, 525, 68, 32, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true, true);
+            var panel = RuntimeUIBuilder.GlassPanel(frame, "实验控制台", 1342, 24, 548, 1032, RuntimeUIBuilder.Surface, new Color(RuntimeUIBuilder.Gold.r, RuntimeUIBuilder.Gold.g, RuntimeUIBuilder.Gold.b, 0.42f));
+            RuntimeUIBuilder.Label(panel, "✦ 算法实验室", 28, 16, 480, 50, 34, RuntimeUIBuilder.Gold, TextAnchor.MiddleLeft, true, true);
             for (int i = 0; i < Names.Length; i++)
             {
                 int index = i;
-                presets[i] = RuntimeUIBuilder.ActionButton(panel, Names[i], 28 + (i % 2) * 250, 90 + (i / 2) * 59,
-                    240, 49, () => SelectPreset(index));
+                presets[i] = RuntimeUIBuilder.ActionButton(panel, Names[i],
+                    28 + (i % 2) * 250,
+                    78 + (i / 2) * 52,
+                    240, 44, () => SelectPreset(index));
             }
-            instructions = RuntimeUIBuilder.Label(panel, string.Empty, 28, 213, 492, 102, 22, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
-            RuntimeUIBuilder.Box(panel, "参数分隔", 28, 329, 492, 2, RuntimeUIBuilder.Line, false);
-            parameter = RuntimeUIBuilder.Label(panel, string.Empty, 28, 347, 339, 55, 26, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
-            decrement = RuntimeUIBuilder.ActionButton(panel, "−", 372, 348, 66, 50, () => Step(-1));
-            increment = RuntimeUIBuilder.ActionButton(panel, "+", 452, 348, 66, 50, () => Step(1));
-            measured = RuntimeUIBuilder.Label(panel, string.Empty, 28, 416, 492, 77, 24, RuntimeUIBuilder.Cyan, TextAnchor.UpperLeft);
-            RuntimeUIBuilder.Label(panel, "追踪后端", 28, 507, 492, 42, 25, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
-            physics = RuntimeUIBuilder.ActionButton(panel, "Physics2D", 28, 562, 240, 54, () => SelectBackend(TraceBackend.Physics2D));
-            analytical = RuntimeUIBuilder.ActionButton(panel, "Analytical2D", 278, 562, 240, 54, () => SelectBackend(TraceBackend.Analytical2D));
-            RuntimeUIBuilder.Label(panel, "双引擎测量", 28, 642, 492, 44, 25, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
-            comparison = RuntimeUIBuilder.Label(panel, string.Empty, 28, 699, 492, 212, 23, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
-            RuntimeUIBuilder.ActionButton(panel, "角度标注  Tab", 28, 939, 240, 57, () => overlay.Toggle());
-            RuntimeUIBuilder.ActionButton(panel, "返回主菜单", 278, 939, 240, 57, Back);
+            instructions = RuntimeUIBuilder.Label(panel, string.Empty, 28, 238, 492, 92, 20, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
+            RuntimeUIBuilder.Box(panel, "参数分隔", 28, 338, 492, 2, RuntimeUIBuilder.Line, false);
+            parameter = RuntimeUIBuilder.Label(panel, string.Empty, 28, 352, 339, 52, 25, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            decrement = RuntimeUIBuilder.ActionButton(panel, "−", 372, 353, 66, 48, () => Step(-1));
+            increment = RuntimeUIBuilder.ActionButton(panel, "+", 452, 353, 66, 48, () => Step(1));
+            measured = RuntimeUIBuilder.Label(panel, string.Empty, 28, 416, 492, 74, 23, RuntimeUIBuilder.Cyan, TextAnchor.UpperLeft);
+            RuntimeUIBuilder.Label(panel, "追踪后端", 28, 504, 492, 40, 24, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            physics = RuntimeUIBuilder.ActionButton(panel, "Physics2D", 28, 554, 240, 52, () => SelectBackend(TraceBackend.Physics2D));
+            analytical = RuntimeUIBuilder.ActionButton(panel, "Analytical2D", 278, 554, 240, 52, () => SelectBackend(TraceBackend.Analytical2D));
+            RuntimeUIBuilder.Label(panel, "双引擎测量", 28, 630, 492, 42, 24, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            comparison = RuntimeUIBuilder.Label(panel, string.Empty, 28, 682, 492, 198, 22, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
+            RuntimeUIBuilder.ActionButton(panel, "导出实验数据", 28, 886, 490, 48, ExportReport, false, "✦ 导出实验测量报告 (Markdown)");
+            RuntimeUIBuilder.ActionButton(panel, "角度标注  Tab", 28, 946, 240, 56, () => overlay.Toggle());
+            RuntimeUIBuilder.ActionButton(panel, "返回主菜单", 278, 946, 240, 56, Back);
+        }
+
+        private void ExportReport()
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("# LuminaReflect 2D 计算机图形学算法实验报告");
+            sb.AppendLine();
+            sb.AppendLine($"- 生成时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+            sb.AppendLine($"- 当前实验：{Names[(int)CurrentExperiment]}（参数 = {ParameterValue:F2}）");
+            sb.AppendLine($"- 实测结论：{measured.text.Replace("\n", " / ")}");
+            if (LastComparison != null)
+            {
+                sb.AppendLine($"- 最大交点偏差：`{LastComparison.MaxPositionError:G4} u`");
+                sb.AppendLine($"- 最大角度偏差：`{LastComparison.MaxAngleErrorDeg:G4}°`");
+                sb.AppendLine($"- Physics2D 耗时：`{LastComparison.PhysicsTimeUs:F1} µs`");
+                sb.AppendLine($"- Analytical2D 耗时：`{LastComparison.AnalyticalTimeUs:F1} µs`");
+            }
+            string dir = Path.Combine(Application.persistentDataPath, "Reports");
+            Directory.CreateDirectory(dir);
+            string file = Path.Combine(dir, "AlgorithmLab_Report.md");
+            File.WriteAllText(file, sb.ToString(), Encoding.UTF8);
+            comparison.text += "\n✓ 已导出至 Reports/AlgorithmLab_Report.md";
         }
 
         private void RefreshControls()
@@ -373,6 +487,8 @@ namespace Lumina.LevelsUI
                 case Experiment.Reflection: parameter.text = $"镜面入射角   {ParameterValue:F0}°"; break;
                 case Experiment.BounceBudget: parameter.text = $"反射上限   {ParameterValue:F0}"; break;
                 case Experiment.SegmentBudget: parameter.text = $"总段数上限   {ParameterValue:F0}"; break;
+                case Experiment.Dispersion: parameter.text = $"白光入射角   {ParameterValue:F0}°"; break;
+                case Experiment.GravityLens: parameter.text = $"引力瞄准距   {ParameterValue:F2} u"; break;
                 default: parameter.text = $"斜面入射角   {ParameterValue:F1}°"; break;
             }
             ParameterRange(out float min, out float max, out _);
@@ -387,11 +503,12 @@ namespace Lumina.LevelsUI
         private static void SetHighlight(Button button, bool active)
         {
             var palette = button.colors;
-            palette.normalColor = active ? RuntimeUIBuilder.Cyan : RuntimeUIBuilder.Card;
-            palette.highlightedColor = active ? Color.Lerp(RuntimeUIBuilder.Cyan, Color.white, .24f)
+            palette.normalColor = active ? RuntimeUIBuilder.Gold : RuntimeUIBuilder.Card;
+            palette.highlightedColor = active ? Color.Lerp(RuntimeUIBuilder.Gold, Color.white, .24f)
                 : Color.Lerp(RuntimeUIBuilder.Card, RuntimeUIBuilder.Line, .65f);
-            palette.selectedColor = palette.highlightedColor;
+            palette.selectedColor = active ? palette.normalColor : palette.highlightedColor;
             button.colors = palette;
+            if (button.targetGraphic) button.targetGraphic.CrossFadeColor(palette.normalColor, 0f, true, true);
             button.GetComponentInChildren<Text>().color = active ? RuntimeUIBuilder.Ink : RuntimeUIBuilder.White;
         }
     }

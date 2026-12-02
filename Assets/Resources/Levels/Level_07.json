@@ -2,8 +2,8 @@
   "id": 7,
   "title": "光控闸门",
   "chapter": "机关篇",
-  "tutorial": "上路持续照亮开关会拉开下路的门。看准门后的接收器，再调整下路镜面。",
-  "parMoves": 2,
+  "tutorial": "先滑移左侧轨道镜照亮上方开关拉开闸门，再把右侧镜面滑到门洞正下方将红光送入靶心。",
+  "parMoves": 4,
   "emitters": [
     {
       "id": 1,
@@ -40,13 +40,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -2.8494975, "y": 2.2994975},
+      "initialPos": {"x": -2.8494975, "y": 1.1994975},
       "solutionPos": {"x": -2.8494975, "y": 2.2994975},
-      "initialAngleDeg": -100.0,
+      "initialAngleDeg": -95.0,
       "solutionAngleDeg": -135.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": -2.8494975, "y": 0.6994975},
+        "railEnd": {"x": -2.8494975, "y": 2.9994975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -61,13 +63,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 3.2994975, "y": -1.4994975},
+      "initialPos": {"x": 4.5994975, "y": -1.4994975},
       "solutionPos": {"x": 3.2994975, "y": -1.4994975},
-      "initialAngleDeg": 20.0,
+      "initialAngleDeg": 15.0,
       "solutionAngleDeg": 45.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": 2.1994975, "y": -1.4994975},
+        "railEnd": {"x": 5.0994975, "y": -1.4994975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -78,7 +82,14 @@
       "referenceOut": {"x": 0.0, "y": 1.0}
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": 0.95, "y": 0.2},
+      "size": {"x": 0.34, "y": 2.1},
+      "angleDeg": 0
+    }
+  ],
   "switches": [
     {
       "id": 60,
@@ -102,12 +113,22 @@
       "speed": 3.5
     }
   ],
+  "hazards": [
+    {
+      "id": 90,
+      "position": {"x": -0.65, "y": 0.3},
+      "size": {"x": 0.58, "y": 0.58},
+      "angleDeg": 0,
+      "blocksLaser": true
+    }
+  ],
   "receivers": [
     {
       "id": 80,
       "position": {"x": 3.25, "y": 2.9},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "Red",
+      "exactColor": false,
       "blocksLaser": true
     }
   ]

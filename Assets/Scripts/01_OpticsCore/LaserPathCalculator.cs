@@ -16,7 +16,22 @@ namespace Lumina.OpticsCore
         {
             long start = Stopwatch.GetTimestamp();
             Physics2D.SyncTransforms();
-            return new RayTraceTraversal(FindHit, settings).Run(emitters, start);
+            return new RayTraceTraversal(FindHit, settings, FindLinkedPortal).Run(emitters, start);
+        }
+
+        private static IOpticalSurface FindLinkedPortal(IOpticalSurface source)
+        {
+            if (!(source is IPortalSurface inPortal)) return null;
+            var all = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            foreach (var b in all)
+            {
+                if (!b || !b.isActiveAndEnabled) continue;
+                if (b is IOpticalSurface s && b is IPortalSurface p &&
+                    s.SurfaceType == OpticalSurfaceType.Portal &&
+                    !ReferenceEquals(s, source) && p.LinkId == inPortal.LinkId)
+                    return s;
+            }
+            return null;
         }
 
         private bool FindHit(Vector2 origin, Vector2 dir, float distance,

@@ -1,9 +1,9 @@
 {
   "id": 10,
-  "title": "镜廊回响",
+  "title": "危险镜廊",
   "chapter": "大师篇",
-  "tutorial": "沿锯齿走廊完成六次连续反射。两块固定镜已经对准，微调其余四块镜面。",
-  "parMoves": 4,
+  "tutorial": "沿锯齿走廊完成六次连续反射。注意绕开上下两处转角危险核，滑移顶部轨道镜并精准调角。",
+  "parMoves": 5,
   "emitters": [
     {
       "id": 1,
@@ -61,13 +61,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -1.3505025, "y": 1.9994975},
+      "initialPos": {"x": -0.5505025, "y": 1.9994975},
       "solutionPos": {"x": -1.3505025, "y": 1.9994975},
       "initialAngleDeg": 165.0,
       "solutionAngleDeg": 135.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": -2.2505025, "y": 1.9994975},
+        "railEnd": {"x": -0.3505025, "y": 1.9994975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -163,12 +165,29 @@
   ],
   "switches": [],
   "gates": [],
+  "hazards": [
+    {
+      "id": 90,
+      "position": {"x": -3.2, "y": 3.05},
+      "size": {"x": 0.58, "y": 0.58},
+      "angleDeg": 0,
+      "blocksLaser": true
+    },
+    {
+      "id": 91,
+      "position": {"x": 0.55, "y": -2.85},
+      "size": {"x": 0.58, "y": 0.58},
+      "angleDeg": 0,
+      "blocksLaser": true
+    }
+  ],
   "receivers": [
     {
       "id": 80,
       "position": {"x": 6.1, "y": 2.65},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "Green",
+      "exactColor": false,
       "blocksLaser": true
     }
   ]

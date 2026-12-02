@@ -1,9 +1,9 @@
 {
   "id": 8,
-  "title": "色彩炼金",
+  "title": "纯色炼金",
   "chapter": "机关篇",
-  "tutorial": "黄色靶心需要红、绿两束光同时到达。先接通下路的两面镜，再反射上路绿光。",
-  "parMoves": 3,
+  "tutorial": "靶心仅接受【纯黄光（红+绿）】！避开上下两枚危险核，将红绿两路通过区域与轨道镜精准汇聚。",
+  "parMoves": 5,
   "emitters": [
     {
       "id": 1,
@@ -47,13 +47,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -2.6494975, "y": 0.0494975},
+      "initialPos": {"x": -3.7494975, "y": 0.9494975},
       "solutionPos": {"x": -2.6494975, "y": 0.0494975},
       "initialAngleDeg": -100.0,
       "solutionAngleDeg": -135.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Area",
+        "areaMin": {"x": -4.1, "y": -0.6},
+        "areaMax": {"x": -1.6, "y": 1.3},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -68,13 +70,15 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 1.3505025, "y": 2.5494975},
+      "initialPos": {"x": 2.9505025, "y": 2.5494975},
       "solutionPos": {"x": 1.3505025, "y": 2.5494975},
       "initialAngleDeg": -110.0,
       "solutionAngleDeg": -135.0,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
+        "railStart": {"x": 0.3505025, "y": 2.5494975},
+        "railEnd": {"x": 3.4505025, "y": 2.5494975},
         "canRotate": true,
         "useAngleLimit": false,
         "minAngleDeg": -180,
@@ -85,15 +89,39 @@
       "referenceOut": {"x": 0.0, "y": -1.0}
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": -0.5, "y": -1.7},
+      "size": {"x": 0.34, "y": 2.2},
+      "angleDeg": 0
+    }
+  ],
   "switches": [],
   "gates": [],
+  "hazards": [
+    {
+      "id": 90,
+      "position": {"x": -0.5, "y": 1.75},
+      "size": {"x": 0.60, "y": 0.60},
+      "angleDeg": 0,
+      "blocksLaser": true
+    },
+    {
+      "id": 91,
+      "position": {"x": 4.2, "y": -1.6},
+      "size": {"x": 0.60, "y": 0.60},
+      "angleDeg": 0,
+      "blocksLaser": true
+    }
+  ],
   "receivers": [
     {
       "id": 80,
       "position": {"x": 1.4, "y": 0.0},
       "size": {"x": 0.58, "y": 0.58},
       "requiredColor": "Yellow",
+      "exactColor": true,
       "blocksLaser": true
     }
   ]

@@ -28,10 +28,11 @@ namespace Lumina.GameplayLogic
         public static int StarsFor(int moves,int par,bool usedHint) =>
             moves <= par && !usedHint ? 3 : moves <= par * 1.5f ? 2 : 1;
 
-        internal void Advance(IReadOnlyList<TargetReceiver> targets,int moves,int depth,int reflections,float dt)
+        internal void Advance(IReadOnlyList<TargetReceiver> targets,int moves,int depth,int reflections,float dt,bool hazardTriggered=false)
         {
             if (IsCleared) return;
             ElapsedSeconds += Mathf.Max(0f,dt);
+            if (hazardTriggered) return;
             bool any = false;
             foreach (var target in targets)
             {
