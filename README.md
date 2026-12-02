@@ -1,42 +1,57 @@
 # 光迹解谜 · LuminaReflect 2D
 
-一个有 12 个关卡的二维光学解谜游戏。玩家移动或旋转光学元件，让指定颜色的光束持续照亮接收器。Windows 玩家可直接解压发行包，双击 `LuminaReflect.exe` 开始游戏。[Windows 64 位免安装版](Builds/LuminaReflect-Windows-x64.zip)
+一款用 Unity 制作的二维光学解谜游戏。移动和旋转光学元件，让指定颜色的光束持续照亮接收器，直到充能完成。部分目标还要求颜色完全匹配或光束达到最低能量，规划路线时也要避开危险核。
 
-## 在编辑器中运行
+**Windows 玩家**可以下载发行包，选择「全部解压」，打开 `LuminaReflect2D_Win64` 文件夹，双击 `LuminaReflect2D.exe`。首次游玩可从「新手训练营」开始。[下载 Windows 64 位免安装版](Builds/LuminaReflect-Windows-x64.zip)
 
-用 Unity Hub 打开项目根目录，选择工程版本 **Unity 6000.3.29f1**，等待资源导入和脚本编译完成。
+## 游戏模式
 
-1. **生成工程。** 点击 `Tools → LuminaReflect → 1. Setup Layers, Assets & Build All Scenes`，自动配置图层、材质、预制体和三个游戏场景。Console 会显示构建结果。
-2. **校验并运行游戏。** 点击同一菜单下的 `2. Validate All 12 Levels (Math & Constraints)`，在 Console 查看十二关报告。在 Project 窗口双击 [MainMenu.unity](Assets/Scenes/MainMenu.unity)，按 **Play**，从主菜单选择「开始游戏」或「算法实验室」。
-3. **运行自动化测试。** 退出播放模式，打开 `Window → General → Test Runner`。在 **EditMode** 和 **PlayMode** 页签分别点击 **Run All**，等待各自完成。展开 `Lumina.Tests.EditMode` 或 `Lumina.Tests.PlayMode` 可查看每个用例的结果和失败断言。
+| 主菜单入口 | 玩法 |
+| --- | --- |
+| 新手训练营 | 3 个教学关，依次练习镜面反射、轨道移动与滤色、分光与门控避险。 |
+| 基础模式 | 4 章共 12 关，从单镜反射逐步过渡到折射、RGB 混色和多门联动。选关页显示星级与最佳步数。 |
+| 星穹秘境 | 12 个进阶关，引入虫洞传送、黑洞引力、凹面镜、棱镜色散和能量放大。 |
+| 无尽挑战 | 根据随机种子和当前连胜数生成谜题，可在关卡中选择「换一题」。 |
+| 关卡编辑器 | 放置光学元件、接收器和危险核，调整发射器颜色与方向。可随时切换到试玩验证光路，也可导出或载入自定义 JSON。 |
+| 算法实验室 | 6 个实验覆盖单次反射、反射次数上限、分光段数上限、折射临界角、棱镜色散和引力透镜。可比较 Physics2D 与 Analytical2D 的交点误差、角度误差和耗时。 |
 
-主菜单由脚本在运行时创建。打开 `MainMenu` 后，Scene 视图里看到相机和网格是正常的，按 **Play** 后可在 **Game** 视图操作菜单。
+**基本操作。** 左键选中元件，拖动主体可沿允许的轨道或区域移动。拖动外围圆点、滚动鼠标滚轮或按 `Q` / `E` 可旋转，按住 `Shift` 可微调。关卡中用 `Ctrl+Z` / `Ctrl+Y` 撤销或重做，`R` 重置，`Esc` 暂停。按 `Tab` 查看光线方向、碰撞法线和角度，按 `F1` 查看性能遥测。
 
-## 源码与模块分工
+## 在 Unity 中运行
 
-| 程序集与源码 | 负责人 | 修改入口 | 引用的项目内程序集 |
+用 Unity Hub 打开包含 `Assets`、`Packages` 和 `ProjectSettings` 的项目根目录。当前项目使用 **Unity 6000.3.16f1**。[工程版本](ProjectSettings/ProjectVersion.txt)
+
+1. **生成场景与资源。** 在编辑模式下点击 `Tools → LuminaReflect → 1. Setup Layers, Assets & Build All Scenes`，生成或修复图层、材质、预制体和三个游戏场景。
+2. **校验基础战役。** 点击 `Tools → LuminaReflect → 2. Validate All 12 Levels (Math & Constraints)`。在 Console 查看每关的初始态、参考解和目标命中情况。校验失败时，报告会给出目标坐标与实际光路终点。
+3. **启动游戏。** 双击主菜单场景，按 **Play**，在 **Game** 视图选择模式。主菜单界面在运行时生成。[MainMenu.unity](Assets/Scenes/MainMenu.unity)
+
+## 开发分工与源码
+
+| 成员 | 程序集与源码 | 职责 | 依赖的项目内模块 |
 | --- | --- | --- | --- |
-| [Lumina.OpticsCore](Assets/Scripts/01_OpticsCore/) | 陈嘉一 | 反射、折射、RGB 运算和两个追踪后端 | 无 |
-| [Lumina.GameplayLogic](Assets/Scripts/02_GameplayLogic/) | 袁张杰 | 镜面交互、撤销重做、接收器、开关和门 | OpticsCore |
-| [Lumina.RenderingVFX](Assets/Scripts/03_RenderingVFX/) | 翟子璇 | 光束合并、特效、角度标注和程序音效 | OpticsCore、GameplayLogic |
-| [Lumina.LevelsUI](Assets/Scripts/04_LevelsUI/) | 郝欣康 | 关卡装载、菜单、HUD、存档和算法实验室 | OpticsCore、GameplayLogic、RenderingVFX |
+| C | [Lumina.OpticsCore](Assets/Scripts/01_OpticsCore/) | RGB 运算、反射与折射、色散与引力光路、双后端追踪 | 无 |
+| Y | [Lumina.GameplayLogic](Assets/Scripts/02_GameplayLogic/) | 镜面交互与约束、撤销重做、光路调度、接收器、开关门和危险核 | OpticsCore |
+| Z | [Lumina.RenderingVFX](Assets/Scripts/03_RenderingVFX/) | 光束与星空背景、角度标注、程序化精灵、音效与背景音乐 | OpticsCore、GameplayLogic |
+| H | [Lumina.LevelsUI](Assets/Scripts/04_LevelsUI/) | 关卡装载、模式切换、游戏内编辑器、算法实验室、界面与存档 | OpticsCore、GameplayLogic、RenderingVFX |
 
-`LaserSimulationManager` 重新计算光路后会发布 `OnRayTraceUpdated`。新增显示效果时，在 `OnEnable` 订阅、在 `OnDisable` 退订，并处理结果为 `null` 的情况。重置关卡或停用仿真时，这个通知用于清除上一帧的光束。[光束渲染示例](Assets/Scripts/03_RenderingVFX/LaserBeamRenderer.cs) · [设计文档第 5 节](PROJECT_DESIGN.md#5-跨模块稳定接口契约) · [程序集约束](AGENTS.md)
+调整默认场景组件、图层或预制体时，从工程构建器和资产生成器入手，再运行第 1 个菜单。添加光路显示效果时，在 `OnEnable` 订阅 `OnRayTraceUpdated`，在 `OnDisable` 退订。收到空结果时清除旧光束，以便关卡重置后画面与仿真同步。[工程构建器](Assets/Editor/LuminaProjectSetup.cs) · [资产生成器](Assets/Editor/LuminaProjectAssets.cs) · [光束渲染示例](Assets/Scripts/03_RenderingVFX/LaserBeamRenderer.cs)
 
-调整默认场景组件、图层、材质或预制体时，修改 [工程构建器](Assets/Editor/LuminaProjectSetup.cs) 或 [资产生成器](Assets/Editor/LuminaProjectAssets.cs)，再运行第 1 个菜单。共享工程时一并保留 `Assets` 下的 `.meta`、`Packages` 和 `ProjectSettings`，其他开发者重新导入后即可解析同一组资源引用。
+### 修改关卡与回归测试
 
-## 修改关卡与排查光路
-
-1. **编辑关卡数据。** 12 关位于 `Assets/Resources/Levels/`。以第 1 关为例，镜面的 `initialAngleDeg` 为 15°，`solutionAngleDeg` 为 45°。初始和参考位姿都要满足 `constraints`，开局光路稳定后应至少有一个目标无法充满。[第 1 关 JSON](Assets/Resources/Levels/Level_01.json) · [关卡字段定义](Assets/Scripts/04_LevelsUI/LevelDataModels.cs)
-2. **检查镜面朝向。** 单面矩形镜的镀膜法线默认沿局部 Y 正方向。若已知入射和期望出射的单位方向，世界法线为 `normalize(referenceOut - referenceIn)`。第 1 关从右行转为上行，对应左上的法线。可以在游戏里按 **Tab** 看实际命中点和法线，或到「算法实验室」比较两个后端的交点误差。
-3. **验证可解性。** 运行第 2 个菜单，查看 Console 是否显示 **12/12 关通过**。若某关失败，报告会给出目标位置和实际光路终点。涉及门控或多色接收器时，再在 PlayMode 运行 `TestAll12LevelsSolvabilityRegression`，它会步进物理、门体和充能，在两个后端逐关检查通关事件。[集成测试](Assets/Tests/PlayMode/LaserIntegrationPlayModeTests.cs)
+- **基础战役**使用 `Assets/Resources/Levels/Level_01.json` 至 `Level_12.json`。修改元件时，同时检查初始位姿、参考解位姿和移动或转角约束。例如第 1 关的镜面初始角为 15°，参考解为 45°，把向右的红光反射向上。已知入射和期望出射的单位方向时，单面镜的世界法线为 `normalize(referenceOut - referenceIn)`，其默认局部法线沿 Y 轴正方向。[第 1 关示例](Assets/Resources/Levels/Level_01.json) · [字段定义](Assets/Scripts/04_LevelsUI/LevelDataModels.cs)
+- **训练营、星穹秘境和无尽挑战**在代码中定义。修改训练营或秘境后，可在 EditMode 运行 `AstralAndTutorialLevelTests`，检查开局、参考解和危险核。该测试类也覆盖编辑器初始模板与黑洞拖动。[关卡目录与生成器](Assets/Scripts/04_LevelsUI/SpecialModeCatalogs.cs) · [对应测试](Assets/Tests/EditMode/AstralAndTutorialLevelTests.cs)
+- **全工程回归**在退出播放模式后运行。打开 `Window → General → Test Runner`，在 **EditMode** 和 **PlayMode** 页签分别点击 **Run All**。其中 PlayMode 的 `TestAll12LevelsSolvabilityRegression` 会用两个追踪后端逐关加载基础战役，步进物理、门体和接收器充能，检查通关事件。[PlayMode 集成测试](Assets/Tests/PlayMode/LaserIntegrationPlayModeTests.cs)
 
 ## 构建 Windows 64 位发行版
 
-1. 在 Unity 6 打开 `File → Build Profiles`，选择 **Windows**。若缺少平台模块，通过 Unity Hub 给当前编辑器安装 Windows Build Support。若当前启用的是其他平台，点击 **Switch Profile**。架构选择 **Intel 64-bit**，适用于 Intel 和 AMD 的 x64 电脑。[Unity 6.3 Windows 构建设置](https://docs.unity3d.com/6000.3/Documentation/Manual/WindowsStandaloneBinaries.html)
-2. 使用工程的共享场景列表，确认已勾选的顺序为 `MainMenu → Gameplay → AlgorithmLab`。发布时关闭 **Development Build**，点击 **Build**，输出到工程下单独的目录，例如 `Builds/Windows-x64/`。
-3. 将可执行文件、对应的 `_Data` 目录、`UnityPlayer.dll`、`MonoBleedingEdge` 和同目录的其他运行文件一起压缩，保持相对位置。交付前在 Windows 上解压，打开主菜单、进入第 1 关并完成一次反射，能同时检查字体、输入和光束显示。
+给当前 Unity 编辑器安装 Windows Build Support，完成场景配置后，在编辑模式下点击 `Tools → LuminaReflect → 3. Build Windows Standalone (.exe + .zip)`。工具按 `MainMenu → Gameplay → AlgorithmLab` 的顺序构建场景，并重新生成以下产物。[Windows 构建器](Assets/Editor/LuminaWindowsBuilder.cs)
 
-## 本地存档
+- **本地运行**用 `Builds/LuminaReflect2D_Win64/LuminaReflect2D.exe`。
+- **分发给玩家**用整个 `Builds/LuminaReflect2D_Win64.zip`，解压后保留可执行文件、数据目录和 DLL 的相对位置。仓库首页的下载链接使用发布文件名 `Builds/LuminaReflect-Windows-x64.zip`。更新该下载包时，将新生成的 ZIP 复制到这个路径即可。
 
-通关记录和设置保存在 `Application.persistentDataPath`。按本工程的公司名和产品名，在 Windows 资源管理器地址栏输入 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\LuminaReflect 2D` 即可找到 `lumina_save.json`。如需测试首次启动，先退出游戏或编辑器播放模式，把主档和已有的 `lumina_save.json.bak` 一起移到备份目录。主档缺失时游戏会尝试读取备份。[存档实现](Assets/Scripts/04_LevelsUI/SaveSystem.cs)
+## 存档与自定义关卡
+
+游戏使用 `Application.persistentDataPath` 保存本地数据。在 Windows 资源管理器地址栏输入 `%USERPROFILE%\AppData\LocalLow\LuminaTeam\LuminaReflect2D` 可打开该目录。
+
+- `lumina_save.json` 保存基础战役的解锁进度、星级、最佳步数和全局设置。测试首次启动时，先退出播放并备份主档及已有的 `lumina_save.json.bak`，再将两者移出存档目录。[存档实现](Assets/Scripts/04_LevelsUI/SaveSystem.cs)
+- `CustomLevels/custom_level.json` 是游戏内编辑器导出和载入共用的文件。再次导出会覆盖这份 JSON，保留多个作品时先把上一份另存为其他文件名。[关卡编辑器](Assets/Scripts/04_LevelsUI/LevelEditorController.cs)
