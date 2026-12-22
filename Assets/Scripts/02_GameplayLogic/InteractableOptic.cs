@@ -37,6 +37,8 @@ namespace Lumina.GameplayLogic
 
         public void Configure(int id, OpticPose initial, OpticPose solution, OpticConstraints constraints)
         {
+            // 编辑模式验证及未激活布局可先于 Awake 配置元件，移动检查同样需要碰撞形状。
+            if (!surface) surface = GetComponent<OpticalSurfaceBehaviour>();
             if (Simulation) Simulation.CheckOpticId(this,id == 0 ? GetInstanceID() : id);
             opticId = id;
             initialPose = initial;

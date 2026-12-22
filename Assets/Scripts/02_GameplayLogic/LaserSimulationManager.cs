@@ -15,6 +15,13 @@ namespace Lumina.GameplayLogic
         event Action<LevelClearStats> OnLevelCleared;
         event Action<InteractableOptic> OnSelectionChanged;
     }
+    /// <summary>在光线生成前驱动机关，追踪后核验特殊任务是否允许目标充能。</summary>
+    public interface IOpticalMission
+    {
+        void Before(float dt);
+        bool Advance(RayTraceResult result,float dt);
+    }
+
     public enum TraceBackend { Physics2D, Analytical2D }
 
     /// <summary>关卡光路与机关时钟。在 LateUpdate 中移动门、按需重算，再用本帧结果推进机关。</summary>
@@ -51,6 +58,8 @@ namespace Lumina.GameplayLogic
         public bool AnyHazardTriggered { get; private set; }
         public CommandHistory History { get; } = new CommandHistory();
         public LevelRuleEvaluator Rules { get; private set; }
+        public OpticalChallenge Challenge { get; set; }
+        public IOpticalMission Mission { get; set; }
         public InteractableOptic Selected { get; private set; }
         public RayTraceResult LastResult { get; private set; }
         public int TotalFrames { get; private set; }
@@ -114,7 +123,8 @@ namespace Lumina.GameplayLogic
                 case InteractableOptic o: CheckOpticId(o,o.OpticId); optics.Add(o); break;
             }
             parts.Add(part);
-            MarkDirty();
+            // 暂停和结算只改变输入组件的可用状态，不改变光学布局或撤销已发射的盲光。
+            if (!(part is OpticalInputController)) MarkDirty();
         }
         internal void Remove(LevelPart part)
         {
@@ -134,7 +144,7 @@ namespace Lumina.GameplayLogic
                     optics.Remove(o);
                     break;
             }
-            MarkDirty();
+            if (!(part is OpticalInputController)) MarkDirty();
         }
         /// <summary>登记通知按提交次序分发。观察者在 added 回调内立即停用对象时，其他观察者也先见 added 再见 removed。</summary>
         internal void NotifyRegistration(LevelPart part, bool added)
@@ -177,6 +187,9 @@ namespace Lumina.GameplayLogic
         public void Tick(float dt)
         {
             if (!isActiveAndEnabled) return;
+            if (Mission != null && (dt <= 0 || Rules.IsCleared)) return;
+            Mission?.Before(dt);
+            Challenge?.Prepare();
             foreach (var gate in gates) gate.Advance(dt);
             foreach (var surface in surfaces) dirty |= surface.PollChanged();
             foreach (var emitter in emitters) dirty |= emitter.PollChanged();
@@ -195,11 +208,13 @@ namespace Lumina.GameplayLogic
                 RecomputedFrames++;
             }
             var result = LastResult;
+            bool canCharge = Challenge == null || Challenge.Advance(result, traced, dt);
+            if (Mission != null) canCharge &= Mission.Advance(result,dt);
             bool anyHazard = false;
             for (int i = hazards.Count - 1; i >= 0 && i < hazards.Count; i--)
             {
                 var h = hazards[i];
-                h.Advance(HitColor(h.Surface));
+                h.Advance(Challenge != null && (Challenge.Hidden || Challenge.InFlight) ? LaserColor.None : HitColor(h.Surface));
                 anyHazard |= h.IsTriggered;
                 if (!ReferenceEquals(result,LastResult)) return;
             }
@@ -208,18 +223,21 @@ namespace Lumina.GameplayLogic
             {
                 var r = receivers[i];
                 var summary = HitSummary(r.Surface);
-                r.Advance(summary.CombinedColor, summary.TotalEnergy, dt, anyHazard);
+                if (canCharge) r.Advance(summary.CombinedColor, summary.TotalEnergy, dt, anyHazard);
+                else if (r.IsLit || r.ChargeProgress > 0 || r.IsWrongColorLit || r.IsUnderpowered) r.ResetState();
                 if (!ReferenceEquals(result,LastResult)) return;
             }
             for (int i = switches.Count - 1; i >= 0 && i < switches.Count; i--)
             {
                 var sw = switches[i];
+                if (sw.Mode == SwitchMode.Latch && Challenge != null && !Challenge.Committed) continue;
                 sw.Advance(HitColor(sw.Surface),dt);
                 if (!ReferenceEquals(result,LastResult)) return;
             }
             if (traced) PublishTrace();
             if (isActiveAndEnabled && ReferenceEquals(result,LastResult))
-                Rules.Advance(receivers,History.MoveCount,result.Stats.MaxBounceDepth,result.Stats.ReflectionCount,dt,anyHazard);
+                Rules.Advance(receivers,History.MoveCount,result.Stats.MaxBounceDepth,result.Stats.ReflectionCount,dt,
+                    anyHazard || !canCharge || (Challenge != null && !Challenge.AllowWin));
 
             SurfaceHitSummary HitSummary(OpticalSurfaceBehaviour s) => s && s.isActiveAndEnabled &&
                 result.HitSummaries.TryGetValue(s.SurfaceId, out var hit) ? hit : default;
@@ -270,6 +288,7 @@ namespace Lumina.GameplayLogic
             for (int i = hazards.Count - 1; i >= 0; i--) if (i < hazards.Count) hazards[i].ResetState();
             AnyHazardTriggered = false;
             for (int i = receivers.Count - 1; i >= 0; i--) if (i < receivers.Count) receivers[i].ResetState();
+            Challenge?.Reset();
             MarkDirty();
             ClearTrace();
             LevelRestored?.Invoke();

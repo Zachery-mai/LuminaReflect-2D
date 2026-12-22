@@ -72,7 +72,11 @@ namespace Lumina.RenderingVFX
         private void ResetHarmonics() => lastReflectionCount=0;
         private void OnRayUpdated(Lumina.OpticsCore.RayTraceResult result)
         {
-            if (result==null) { lastReflectionCount=0; return; }
+            if (result==null || simulation.Challenge!=null && (simulation.Challenge.Hidden || simulation.Challenge.InFlight))
+            {
+                lastReflectionCount=0;
+                return;
+            }
             int reflections=result.Stats.ReflectionCount;
             if (reflections>lastReflectionCount && Time.unscaledTime>=nextHarmonicTime && isActiveAndEnabled && !muted && volume>0)
             {
@@ -81,6 +85,13 @@ namespace Lumina.RenderingVFX
                 source.PlayOneShot(GetHarmonicClip(noteIdx),.48f);
             }
             lastReflectionCount=reflections;
+        }
+        /// <summary>回放以波头抵达时刻触发泛音，短时间内的多路重合只发一声。</summary>
+        internal void PlayContact(int bounce,bool target)
+        {
+            if (!isActiveAndEnabled || muted || volume<=0f || Time.unscaledTime<nextHarmonicTime) return;
+            nextHarmonicTime=Time.unscaledTime+.075f;
+            source.PlayOneShot(GetHarmonicClip(target ? 7 : Mathf.Clamp(bounce,0,6)),target ? .57f : .4f);
         }
         private AudioClip GetHarmonicClip(int idx)
         {

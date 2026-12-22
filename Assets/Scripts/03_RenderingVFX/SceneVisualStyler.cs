@@ -35,17 +35,20 @@ namespace Lumina.RenderingVFX
         private readonly Vector4[] lightColors=new Vector4[16];
         private MaterialPropertyBlock backdropBlock;
         private LaserSimulationManager sim;
+        private LaserBeamRenderer beams;
         private ProceduralSpriteFactory art;
         private Transform root;
         private SpriteRenderer grid;
         private StrokePool guides,selection,ghost,auras;
         private InteractableOptic hint;
+        private OpticPose hintPose;
         private int accentCount;
         private bool dirty;
 
         private void OnEnable()
         {
             sim=GetComponent<LaserSimulationManager>();
+            beams=GetComponent<LaserBeamRenderer>();
             art=GetComponent<ProceduralSpriteFactory>();
             if (!root)
             {
@@ -305,26 +308,34 @@ namespace Lumina.RenderingVFX
         }
 
         /// <summary>选取距离参考姿态最远的元件，显示虚线轮廓并记录提示使用。</summary>
-        public InteractableOptic ShowHint()
+        public InteractableOptic ShowHint() => ShowHintFor(null);
+
+        /// <summary>允许上层按所选路线提供候选姿态，不改动当前布局或默认解。</summary>
+        public InteractableOptic ShowHintFor(System.Func<InteractableOptic,OpticPose> resolve)
         {
             if (!isActiveAndEnabled || !sim || !sim.isActiveAndEnabled) return null;
             InteractableOptic best=null;
+            OpticPose pose=default;
             float largest=.0001f;
             foreach (var optic in sim.Optics)
             {
-                var goal=optic.SolutionPose;
+                var goal=resolve == null ? optic.SolutionPose : resolve(optic);
                 float radius=optic.Shape ? ((Vector2)optic.Shape.bounds.extents).magnitude : .5f;
                 float error=Vector2.Distance(optic.Pose.Position,goal.Position)+radius*Mathf.Abs(Mathf.DeltaAngle(optic.Pose.AngleDeg,goal.AngleDeg))*Mathf.Deg2Rad;
-                if (error>largest) { largest=error; best=optic; }
+                if (error>largest) { largest=error; best=optic; pose=goal; }
             }
-            ShowHint(best);
+            ShowHint(best,pose);
             return best;
         }
-        public void ShowHint(InteractableOptic target)
+        public void ShowHint(InteractableOptic target) => ShowHint(target,target ? target.SolutionPose : default);
+
+        /// <summary>按照当前阶段指定姿态显示提示，不改变元件原有参考解。</summary>
+        public void ShowHint(InteractableOptic target,OpticPose pose)
         {
             ClearHint();
             if (!isActiveAndEnabled || !sim || !sim.isActiveAndEnabled || !target || target.Simulation!=sim) return;
             hint=target;
+            hintPose=pose;
             sim.Rules.MarkHintUsed();
             CacheGhost();
             DrawGhost();
@@ -332,6 +343,7 @@ namespace Lumina.RenderingVFX
         public void ClearHint()
         {
             hint=null;
+            hintPose=default;
             ghostVertices.Clear();
             if (ghost!=null && root) { ghost.Begin(); ghost.End(); }
         }
@@ -339,7 +351,7 @@ namespace Lumina.RenderingVFX
         {
             var p=hint.GetComponent<OpticalSurfaceBehaviour>().GetWorldConvexPolygon();
             var pose=hint.Pose;
-            var goal=hint.SolutionPose;
+            var goal=hintPose;
             var rotate=Quaternion.Euler(0,0,goal.AngleDeg-pose.AngleDeg);
             ghostVertices.Clear();
             foreach (var vertex in p) ghostVertices.Add(goal.Position+(Vector2)(rotate*(vertex-pose.Position)));
@@ -386,7 +398,8 @@ namespace Lumina.RenderingVFX
                     if (!e.IsOn || e.Color==LaserColor.None) continue;
                     AddLight(e.ToEmitterSpec().Origin,e.Color.ToUnityColor(),2.1f,0.95f);
                 }
-                var trace=sim.LastResult;
+                bool mask=beams && beams.MaskLiveHits;
+                var trace=mask ? null : sim.LastResult;
                 if (trace!=null)
                 {
                     for (int i=0;i<trace.Segments.Count && n<14;i++)
@@ -401,7 +414,7 @@ namespace Lumina.RenderingVFX
                             s.HitSurfaceType==OpticalSurfaceType.Hazard ? 1.25f : 0.72f*Mathf.Clamp01(s.Energy+.25f));
                     }
                 }
-                for (int i=0;i<sim.Receivers.Count && n<16;i++)
+                for (int i=0;!mask && i<sim.Receivers.Count && n<16;i++)
                 {
                     var r=sim.Receivers[i];
                     if (r.ChargeProgress>.05f)

@@ -13,11 +13,14 @@ namespace Lumina.GameplayLogic
         public bool SnapEnabled = true;
         public LayerMask PickLayers = ~0;
         [Min(.01f)] public float SnapDegrees = 5f, FineDegrees = .5f;
-        public event Action OverlayToggleRequested, EscapeRequested;
+        /// <summary>指针按下且未选中可拖动元件或手柄时，通知关卡处理场景坐标。</summary>
+        public event Action<Vector2> BoardPressed;
+        public event Action OverlayToggleRequested, EscapeRequested, ResetRequested;
         public Func<Vector2,bool> PointerBlocked { get; set; }
         private InputAdapter input;
         private RotationHandleGizmo gizmo;
         private InteractableOptic gesture,hover;
+        public bool HasGesture => gesture;
         private bool turning;
         private Vector2 anchor;
         private OpticPose before;
@@ -155,7 +158,13 @@ namespace Lumina.GameplayLogic
         {
             if (!Simulation) return;
             if (f.Tab) OverlayToggleRequested?.Invoke();
-            if (f.R) { EndGesture(false); Simulation.ResetAllOpticsToInitial(); return; }
+            if (f.R)
+            {
+                EndGesture(false);
+                if (ResetRequested != null) ResetRequested();
+                else Simulation.ResetAllOpticsToInitial();
+                return;
+            }
             if (f.Escape || f.RightDown)
             {
                 EndGesture(false); Simulation.Select(null); SetHover(null);
@@ -172,7 +181,11 @@ namespace Lumina.GameplayLogic
             if (f.HasMouse && TryScreenToWorld(f.MousePosition,out Vector2 world))
             {
                 if (!gesture) SetHover(blocked ? null : Pick(world));
-                if (f.LeftDown && !blocked) BeginGesture(world);
+                if (f.LeftDown && !blocked)
+                {
+                    BeginGesture(world);
+                    if (!gesture) BoardPressed?.Invoke(world);
+                }
                 if (gesture && (f.LeftHeld || f.LeftUp)) DragTo(world,f.Shift);
             }
             if (f.LeftUp || !f.HasMouse) EndGesture(true);

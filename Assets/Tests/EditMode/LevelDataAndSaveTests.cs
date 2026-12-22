@@ -31,6 +31,35 @@ namespace Lumina.Tests.EditMode
         }
 
         [Test]
+        public void PracticeDefaultsDoNotChangePreexistingRewards()
+        {
+            string dir=Path.Combine(Path.GetTempPath(),"lumina-practice-"+Guid.NewGuid().ToString("N"));
+            string file=Path.Combine(dir,"lumina_save.json");
+            try
+            {
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(file,"{\"version\":1,\"paired\":true,\"resumeLevel\":2,"+
+                    "\"levels\":[{\"id\":1,\"stars\":3,\"bestMoves\":1},{\"id\":2,\"unlocked\":true}],"+
+                    "\"trials\":[{\"id\":1,\"stars\":2,\"badges\":1}],"+
+                    "\"voyages\":[{\"id\":1,\"stars\":3,\"discovered\":1}]}");
+                var old=new SaveSystem(file);
+                Assert.AreEqual(0,old.LessonsCompleted);
+                Assert.AreEqual(0,old.EndlessCode);
+                Assert.AreEqual(1,old.NextLesson);
+                old.Volume=.35f;
+                var current=new SaveSystem(file);
+                Assert.AreEqual(3,current.GetStars(1));
+                Assert.AreEqual(2,current.ResumeLevel);
+                Assert.AreEqual(1,current.TrialBadges(1));
+                Assert.AreEqual(2,current.TrialStars(1));
+                Assert.AreEqual(3,current.VoyageStars(1));
+                Assert.IsTrue(current.HasStardust(1));
+                Assert.AreEqual(0,current.BestStreak);
+            }
+            finally { if (Directory.Exists(dir)) Directory.Delete(dir,true); }
+        }
+
+        [Test]
         public void BestStarsMovesSettingsResumeAndRecoverySurviveRestart()
         {
             string dir=Path.Combine(Path.GetTempPath(),"lumina-save-test-"+Guid.NewGuid().ToString("N"));

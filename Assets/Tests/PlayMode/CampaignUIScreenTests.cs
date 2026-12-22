@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using Lumina.GameplayLogic;
 using Lumina.LevelsUI;
+using Lumina.RenderingVFX;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,7 +17,7 @@ using Object = UnityEngine.Object;
 namespace Lumina.Tests.PlayMode
 {
     /// <summary>从正式入口穿过真实界面射线和按钮，以隔离存档验证完整单局及跨场景导航。</summary>
-    public sealed class CampaignUIScreenTests
+    public sealed partial class CampaignUIScreenTests
     {
         private GameFlowManager flow;
         private SaveSystem playerSave;
@@ -90,6 +91,7 @@ namespace Lumina.Tests.PlayMode
             ButtonNamed("设置").Select();
             Click("设置");
             yield return null;
+            yield return Preview("settings");
             Assert.IsFalse(ButtonNamed("开始游戏").IsInteractable());
             ExecuteEvents.Execute(ButtonNamed("关卡选择").gameObject,new BaseEventData(EventSystem.current),ExecuteEvents.submitHandler);
             var volume=Object.FindFirstObjectByType<Slider>();
@@ -124,6 +126,7 @@ namespace Lumina.Tests.PlayMode
             Assert.IsFalse(input.enabled);
             Assert.IsFalse(ButtonNamed("幽灵提示").IsInteractable());
             Assert.AreEqual(0,Time.timeScale);
+            yield return Preview("pause");
             Click("继续游戏");
             Assert.IsFalse(hud.IsPaused);
             Assert.IsTrue(input.enabled);
@@ -172,6 +175,195 @@ namespace Lumina.Tests.PlayMode
             Assert.IsTrue(ButtonNamed("开始游戏").interactable);
         }
 
+        /// <summary>沿实际切关路径检查镜面、门、接收器和危险核的投影，包含最密集的两关与编辑器工具栏。</summary>
+        [UnityTest]
+        public IEnumerator BoardsStayClearOfHUD()
+        {
+            flow.Save.DemoUnlock = true;
+            flow.OpenGameplay(1);
+            yield return WaitForScene(GameFlowManager.GameplayScene);
+            var loader = Object.FindFirstObjectByType<LevelLoader>();
+            var input = loader.GetComponent<OpticalInputController>();
+            input.BeginGesture(loader.Simulation.Optics[0].Pose.Position);
+            input.EndGesture(true);
+            yield return null;
+            yield return Preview("selected");
+            Click("原理视图   Tab");
+            yield return null;
+            var measurements = loader.GetComponentsInChildren<TextMesh>();
+            Assert.IsNotEmpty(measurements);
+            foreach (var label in measurements)
+            {
+                var box = label.GetComponent<MeshRenderer>().bounds;
+                var rect = new Rect(box.min, box.size);
+                Assert.IsFalse(CGMathOverlayRenderer.CrossesBeam(rect, loader.Simulation.LastResult),
+                    $"第一关原理图的标注压在光路上 {label.text}");
+            }
+            yield return Preview("math");
+            Click("原理视图   Tab");
+            input.RotateSelection(6);
+            for (int i=0; i<60 && !loader.Simulation.Rules.IsCleared; i++) loader.Simulation.Tick(.02f);
+            Assert.IsTrue(loader.Simulation.Rules.IsCleared);
+            yield return Preview("cleared");
+            Click("下一关");
+
+            for (int n = 1; n <= LevelCatalog.Count; n++)
+            {
+                flow.OpenGameplay(n);
+                yield return null;
+                CheckBoard(loader);
+            }
+            yield return Preview("level12");
+            yield return Preview("level12-4x3", 1440);
+            yield return Preview("level12-wide", 2520);
+            for (int n = 1; n <= TutorialAcademyCatalog.Count; n++)
+            {
+                flow.OpenTutorial(n);
+                yield return null;
+                CheckBoard(loader);
+                yield return Preview(n == 1 ? "tutorial" : "tutorial-" + n);
+            }
+            for (int n = 1; n <= AstralModeCatalog.Count; n++)
+            {
+                flow.OpenAstral(n);
+                yield return null;
+                CheckBoard(loader);
+                if (n == 5 || n == 11 || n == 12) yield return Preview("astral" + n);
+            }
+            Click("遥测   F1");
+            yield return null;
+            yield return Preview("telemetry");
+            Click("遥测   F1");
+            Click("AstralList");
+            yield return Preview("astral-select");
+            Click("关闭秘境选关");
+            flow.OpenEndless(false);
+            yield return null;
+            CheckBoard(loader);
+            yield return Preview("endless");
+            flow.OpenEditor();
+            yield return null;
+            CheckBoard(loader, true);
+            yield return Preview("editor");
+            Click("Ed_Mode");
+            yield return null;
+            var editorPanel = GameObject.Find("Editor Palette");
+            Assert.IsFalse(Array.Exists(editorPanel.GetComponentsInChildren<Text>(),
+                t => t.text.Contains("避开危险核")), "空白关卡不应要求玩家避开不存在的危险核");
+            yield return Preview("editor-play");
+            Click("Ed_Mode");
+            Click("Ed_+ 危险核");
+            yield return null;
+            Click("Ed_Mode");
+            yield return null;
+            Assert.IsTrue(Array.Exists(editorPanel.GetComponentsInChildren<Text>(),
+                t => t.text.Contains("避开危险核")), "放入危险核后应显示对应提示");
+            yield return Preview("editor-hazard");
+            flow.OpenLab();
+            yield return WaitForScene(GameFlowManager.LabScene);
+            Click("角度标注  Tab");
+            yield return Preview("angle");
+            Click("角度标注  Tab");
+            Click("棱镜色散");
+            yield return null;
+            yield return Preview("prism");
+            var lab = Object.FindFirstObjectByType<AlgorithmLabController>();
+            foreach (var preset in new[] { 1, 2, 3, 5 })
+            {
+                lab.SelectPreset(preset);
+                yield return null;
+                yield return Preview("lab-" + (preset + 1));
+            }
+        }
+
+        /// <summary>核对两套布局、试炼与远征的提示文字，包含仅在操作后出现的指引。</summary>
+        [UnityTest]
+        public IEnumerator GuidanceMatchesTheSelectedMode()
+        {
+            flow.Save.DemoUnlock = true;
+            flow.OpenGameplay(1);
+            yield return WaitForScene(GameFlowManager.GameplayScene);
+            var hud = Object.FindFirstObjectByType<GameplayHUD>().GetComponentInChildren<Canvas>();
+            for (int id = 1; id <= LevelCatalog.Count; id++)
+            {
+                flow.OpenGameplay(id);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                CheckRenderedText(hud, "经典 " + id);
+                flow.OpenAstral(id);
+                yield return null;
+                Click("AstralList");
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                CheckRenderedText(hud, "布局选择 " + id);
+                Click("关闭秘境选关");
+            }
+            for (int mode = 0; mode < 2; mode++)
+            {
+                int count = mode == 0 ? TrialCatalog.Count : VoyageCatalog.Count;
+                for (int id = 1; id <= count; id++)
+                {
+                    if (mode == 0) flow.OpenTrial(id);
+                    else flow.OpenVoyage(id);
+                    yield return null;
+                    if (mode == 1) yield return SkipBriefing();
+                    var button = ButtonNamed("幽灵提示").GetComponentInChildren<Text>();
+                    Assert.AreEqual("思路提示", button.text);
+                    Click("幽灵提示");
+                    Assert.AreEqual("幽灵提示", button.text);
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    string screen = (mode == 0 ? "trial-tip-" : "voyage-tip-") + id;
+                    CheckRenderedText(hud, screen);
+                    yield return Preview(screen);
+                }
+            }
+        }
+
+        private static void CheckBoard(LevelLoader loader, bool editor = false)
+        {
+            var cam = Camera.main;
+            Physics2D.SyncTransforms();
+            Canvas.ForceUpdateCanvases();
+            var left = editor ? "Editor Palette" : null;
+            var corners = new Vector3[4];
+            Rect Panel(string name)
+            {
+                var rect = GameObject.Find(name).GetComponent<RectTransform>();
+                rect.GetWorldCorners(corners);
+                var canvas = rect.GetComponentInParent<Canvas>();
+                var ui = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                var lower = RectTransformUtility.WorldToScreenPoint(ui, corners[0]);
+                var upper = RectTransformUtility.WorldToScreenPoint(ui, corners[2]);
+                return Rect.MinMaxRect(lower.x, lower.y, upper.x, upper.y);
+            }
+            var safe = Rect.MinMaxRect(editor ? Panel(left).xMax : 0, Panel("Actions").yMax,
+                Panel("Mission").xMin, Panel("Status").yMin);
+            foreach (var surface in loader.Simulation.Surfaces)
+            {
+                var bounds = surface.Shape.bounds;
+                var a = cam.WorldToScreenPoint(bounds.min);
+                var b = cam.WorldToScreenPoint(bounds.max);
+                Assert.IsTrue(safe.Contains(a) && safe.Contains(b),
+                    $"{loader.Current.title}  元件 {surface.SurfaceId}  投影 {a} 到 {b} 超出 {safe}");
+            }
+            foreach (var emitter in loader.Simulation.Emitters)
+                Assert.IsTrue(safe.Contains(cam.WorldToScreenPoint(emitter.transform.position)), loader.Current.title);
+            var badges = GameObject.Find("World badges");
+            foreach (RectTransform item in badges.transform)
+            {
+                if (!item.gameObject.activeInHierarchy) continue;
+                var box = Panel(item.name);
+                Assert.IsTrue(safe.Contains(box.min) && safe.Contains(box.max), loader.Current.title + " 标注越界");
+                var world = new Rect(cam.ScreenToWorldPoint(box.min), Vector2.zero);
+                world.max = cam.ScreenToWorldPoint(box.max);
+                Assert.IsFalse(loader.Voyage?.Hunt.OverlapsCrystal(world) == true,
+                    loader.Current.title + " 星砂晶体被标注遮挡 " + item.GetComponentInChildren<Text>().text);
+                Assert.IsFalse(CGMathOverlayRenderer.CrossesBeam(world, loader.Simulation.LastResult),
+                    loader.Current.title + " 光路被标注遮挡 " + item.GetComponentInChildren<Text>().text);
+            }
+        }
+
         private static IEnumerator WaitForScene(string name)
         {
             for (int i=0;i<120 && SceneManager.GetActiveScene().name!=name;i++) yield return null;
@@ -207,12 +399,35 @@ namespace Lumina.Tests.PlayMode
             ExecuteEvents.Execute(target,pointer,ExecuteEvents.pointerClickHandler);
         }
 
-        // 指定 LUMINA_PREVIEW_DIR 即可同时保留五个入口的实机预览。相机模式允许 batchmode 回读。
-        private static IEnumerator Preview(string name)
+        /// <summary>在真实画幅下检查可见文字，捕捉末行被裁掉、缺字和未替换的格式参数。</summary>
+        private static void CheckRenderedText(Canvas canvas, string screen)
+        {
+            var checkedGlyphs = new HashSet<(Font, char)>();
+            var problems = new List<string>();
+            foreach (var label in canvas.GetComponentsInChildren<Text>())
+            {
+                string value = label.text;
+                if (!label.isActiveAndEnabled || string.IsNullOrWhiteSpace(value) ||
+                    label.canvasRenderer.GetInheritedAlpha() < .01f) continue;
+                string where = screen + " / " + label.transform.parent.name;
+                if (label.cachedTextGenerator.characterCountVisible < value.TrimEnd().Length)
+                    problems.Add(where + " 文字被截断 " + value);
+                if (value.Contains("{0") || value.Contains("{1") || value.Contains("\\n") || value.Contains("�"))
+                    problems.Add(where + " 显示了未处理的内容 " + value);
+                foreach (char c in value)
+                    if (!char.IsWhiteSpace(c) && checkedGlyphs.Add((label.font, c)) && !label.font.HasCharacter(c))
+                        problems.Add($"{where} 缺少字形 {c} (U+{(int)c:X4})");
+            }
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
+        // 指定 LUMINA_PREVIEW_DIR 即可保留实机预览。相机模式允许 batchmode 回读。
+        private static IEnumerator Preview(string name, int width = 1920)
         {
             var path=Environment.GetEnvironmentVariable("LUMINA_PREVIEW_DIR");
             if (string.IsNullOrEmpty(path) || SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)
                 yield break;
+            yield return new WaitForSecondsRealtime(.2f);
             Canvas canvas;
             var scene=SceneManager.GetActiveScene();
             if (scene.name==GameFlowManager.GameplayScene) canvas=Object.FindFirstObjectByType<GameplayHUD>().GetComponentInChildren<Canvas>();
@@ -227,7 +442,10 @@ namespace Lumina.Tests.PlayMode
             var oldBackground=camera.backgroundColor;
             var transforms=canvas.GetComponentsInChildren<Transform>(true);
             var layers=Array.ConvertAll(transforms,t => t.gameObject.layer);
-            var rt=new RenderTexture(1600,900,24,RenderTextureFormat.ARGB32);
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            var initialMode=scaler.uiScaleMode;
+            float oldScale=scaler.scaleFactor;
+            var rt=new RenderTexture(width,1080,24,RenderTextureFormat.ARGB32);
             var image=new Texture2D(rt.width,rt.height,TextureFormat.RGBA32,false);
             try
             {
@@ -242,11 +460,28 @@ namespace Lumina.Tests.PlayMode
                 camera.cullingMask=1<<ui;
                 camera.clearFlags=CameraClearFlags.SolidColor;
                 camera.backgroundColor=Color.clear;
+                // 批处理 Game View 默认只有 640×480。以设计分辨率回读，避免低分辨率字形被放大。
+                scaler.uiScaleMode=CanvasScaler.ScaleMode.ConstantPixelSize;
+                scaler.scaleFactor=Mathf.Min(1f,width / 1920f);
                 canvas.renderMode=RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera=camera;
                 canvas.planeDistance=camera.nearClipPlane+.1f;
                 yield return null;
                 yield return null;
+                foreach (var label in canvas.GetComponentsInChildren<Text>())
+                {
+                    label.cachedTextGenerator.Invalidate();
+                    label.SetAllDirty();
+                }
+                Canvas.ForceUpdateCanvases();
+                yield return null;
+                yield return null;
+                if (name.StartsWith("level12", StringComparison.Ordinal) || name == "trial-6-narrow" || name == "trial-6-wide" ||
+                    name.StartsWith("routes-", StringComparison.Ordinal) && !name.EndsWith("result") && name != "routes-selection" ||
+                    scene.name==GameFlowManager.GameplayScene && (name.StartsWith("rift-",StringComparison.Ordinal) ||
+                        name.StartsWith("voyage-",StringComparison.Ordinal) && name!="voyage-finale"))
+                    CheckBoard(Object.FindFirstObjectByType<LevelLoader>());
+                CheckRenderedText(canvas, name);
                 var foreground=ReadPixels(rt,image);
                 for (int i=0;i<background.Length;i++)
                 {
@@ -270,6 +505,8 @@ namespace Lumina.Tests.PlayMode
                 camera.cullingMask=oldMask;
                 camera.clearFlags=oldClear;
                 camera.backgroundColor=oldBackground;
+                scaler.scaleFactor=oldScale;
+                scaler.uiScaleMode=initialMode;
                 canvas.renderMode=RenderMode.ScreenSpaceOverlay;
                 canvas.worldCamera=oldCamera;
                 canvas.planeDistance=oldPlane;

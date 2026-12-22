@@ -21,6 +21,7 @@ namespace Lumina.LevelsUI
         public GateData[] gates;
         public HazardData[] hazards;
         public ReceiverData[] receivers;
+        public CampaignRoute[] routes;
     }
 
     [Serializable] public sealed class EmitterData
@@ -53,6 +54,7 @@ namespace Lumina.LevelsUI
         public Vector2 size, initialPos, solutionPos;
         public Vector2[] polygon;
         public float initialAngleDeg, solutionAngleDeg, refractiveIndex = 1.5f;
+        public float reflectivity = RayTraceSettings.DefaultReflectivity;
         public bool isDispersive;
         public float dispersionStrength = 0.09f;
         public int linkId = 1;
@@ -129,7 +131,7 @@ namespace Lumina.LevelsUI
         internal static LaserColor ColorOf(string value,LaserColor fallback) =>
             string.IsNullOrEmpty(value) ? fallback : Named<LaserColor>(value);
 
-        private static void Validate(LevelData d)
+        internal static void Validate(LevelData d)
         {
             void Demand(bool valid,string message)
             { if (!valid) throw new InvalidDataException("关卡 "+d.id+"："+message); }
@@ -159,6 +161,7 @@ namespace Lumina.LevelsUI
                 Demand(o!=null,"光学元件列表包含空项");
                 Register(o.id);
                 var type=Named<OpticalSurfaceType>(o.type);
+                Demand(o.reflectivity>=0 && o.reflectivity<=1,"反射率超出范围 "+o.id);
                 Demand(type==OpticalSurfaceType.PlaneMirror || type==OpticalSurfaceType.BeamSplitter ||
                     type==OpticalSurfaceType.ColorFilter || type==OpticalSurfaceType.RefractiveBlock ||
                     type==OpticalSurfaceType.Portal || type==OpticalSurfaceType.GravityWell ||
@@ -195,6 +198,7 @@ namespace Lumina.LevelsUI
             }
             foreach (var hazard in d.hazards) Body(hazard);
             foreach (var target in d.receivers) { Body(target); ColorOf(target.requiredColor,LaserColor.None); }
+            CampaignRoute.Validate(d);
         }
     }
 }

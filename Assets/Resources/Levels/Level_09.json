@@ -2,12 +2,12 @@
   "id": 9,
   "title": "双锁连环",
   "chapter": "机关篇",
-  "tutorial": "上方闸门需两只开关同时激活（AND 互锁）才会打开！调节斜射镜面与右上轨道镜，并避开危险核。",
-  "parMoves": 4,
+  "tutorial": "持续照亮两个光学开关，让白光穿过闸门。上路可任选一面镜子，下路用右下方的镜子折返。",
+  "parMoves": 7,
   "emitters": [
     {
       "id": 1,
-      "position": {"x": -6.65, "y": -1.8},
+      "position": {"x": -6.7, "y": 0.0},
       "direction": {"x": 1.0, "y": 0.0},
       "color": "White",
       "energy": 1
@@ -18,18 +18,18 @@
       "id": 10,
       "type": "BeamSplitter",
       "color": "White",
-      "size": {"x": 1.27, "y": 0.12},
-      "initialPos": {"x": -3.9575736, "y": -1.8424264},
-      "solutionPos": {"x": -3.9575736, "y": -1.8424264},
-      "initialAngleDeg": 45.0,
-      "solutionAngleDeg": 45.0,
-      "interactive": false,
+      "size": {"x": 1.28, "y": 0.12},
+      "initialPos": {"x": -5.1075736, "y": -0.0424264},
+      "solutionPos": {"x": -5.1075736, "y": -0.0424264},
+      "initialAngleDeg": 30,
+      "solutionAngleDeg": 45,
+      "interactive": true,
       "constraints": {
         "moveMode": "Locked",
-        "canRotate": false,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": 15,
+        "maxAngleDeg": 70
       },
       "refractiveIndex": 1.5,
       "referenceIn": {"x": 1.0, "y": 0.0},
@@ -39,18 +39,18 @@
       "id": 11,
       "type": "PlaneMirror",
       "color": "White",
-      "size": {"x": 1.48, "y": 0.14},
-      "initialPos": {"x": -4.0494975, "y": 2.5494975},
-      "solutionPos": {"x": -4.0494975, "y": 2.5494975},
-      "initialAngleDeg": -105.0,
-      "solutionAngleDeg": -135.0,
+      "size": {"x": 1.28, "y": 0.14},
+      "initialPos": {"x": -5.1994975, "y": 2.6994975},
+      "solutionPos": {"x": -5.1994975, "y": 2.6994975},
+      "initialAngleDeg": -110,
+      "solutionAngleDeg": -135,
       "interactive": true,
       "constraints": {
         "moveMode": "Locked",
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "useAngleLimit": true,
+        "minAngleDeg": -165,
+        "maxAngleDeg": -95
       },
       "refractiveIndex": 1.5,
       "referenceIn": {"x": 0.0, "y": 1.0},
@@ -60,20 +60,18 @@
       "id": 12,
       "type": "PlaneMirror",
       "color": "White",
-      "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 3.8494975, "y": 2.5494975},
-      "solutionPos": {"x": 2.5494975, "y": 2.5494975},
-      "initialAngleDeg": 100.0,
-      "solutionAngleDeg": 135.0,
+      "size": {"x": 1.28, "y": 0.14},
+      "initialPos": {"x": -3.0005025, "y": 0.0494975},
+      "solutionPos": {"x": -3.0005025, "y": 0.0494975},
+      "initialAngleDeg": 145,
+      "solutionAngleDeg": 135,
       "interactive": true,
       "constraints": {
-        "moveMode": "Rail",
-        "railStart": {"x": 1.4494975, "y": 2.5494975},
-        "railEnd": {"x": 4.3494975, "y": 2.5494975},
+        "moveMode": "Locked",
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "useAngleLimit": true,
+        "minAngleDeg": 105,
+        "maxAngleDeg": 165
       },
       "refractiveIndex": 1.5,
       "referenceIn": {"x": 1.0, "y": 0.0},
@@ -83,38 +81,139 @@
       "id": 13,
       "type": "PlaneMirror",
       "color": "White",
-      "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 4.1711255, "y": -1.8181173},
-      "solutionPos": {"x": 4.1711255, "y": -1.8181173},
-      "initialAngleDeg": 50.0,
-      "solutionAngleDeg": 75.0,
+      "size": {"x": 1.28, "y": 0.14},
+      "initialPos": {"x": -3.0994975, "y": -2.6994975},
+      "solutionPos": {"x": -3.0994975, "y": -2.6994975},
+      "initialAngleDeg": -70,
+      "solutionAngleDeg": -45,
       "interactive": true,
       "constraints": {
         "moveMode": "Locked",
         "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": -80,
+        "maxAngleDeg": -15
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0.0, "y": -1.0},
+      "referenceOut": {"x": 1.0, "y": 0.0}
+    },
+    {
+      "id": 14,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.16, "y": 0.14},
+      "initialPos": {"x": 1.7898792, "y": 0.8634415},
+      "solutionPos": {"x": 1.7898792, "y": 2.7134415},
+      "initialAngleDeg": 155,
+      "solutionAngleDeg": 155,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "railStart": {"x": 1.7898792, "y": 0.5634415},
+        "railEnd": {"x": 1.7898792, "y": 2.7134415},
+        "canRotate": false,
         "useAngleLimit": false,
         "minAngleDeg": -180,
         "maxAngleDeg": 180
       },
       "refractiveIndex": 1.5,
       "referenceIn": {"x": 1.0, "y": 0.0},
-      "referenceOut": {"x": -0.8660254, "y": 0.5}
+      "referenceOut": {"x": 0.6427876, "y": -0.7660444}
+    },
+    {
+      "id": 15,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.16, "y": 0.14},
+      "initialPos": {"x": 3.9494975, "y": 1.5794975},
+      "solutionPos": {"x": 3.9494975, "y": 1.5794975},
+      "initialAngleDeg": 135,
+      "solutionAngleDeg": 135,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "railStart": {"x": 3.9494975, "y": 1.4494975},
+        "railEnd": {"x": 3.9494975, "y": 2.6994975},
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": 0.0, "y": -1.0}
+    },
+    {
+      "id": 16,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.16, "y": 0.14},
+      "initialPos": {"x": 6.1031456, "y": 0.8295833},
+      "solutionPos": {"x": 6.1031456, "y": 0.8295833},
+      "initialAngleDeg": 115,
+      "solutionAngleDeg": 115,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "railStart": {"x": 6.1031456, "y": 0.5295833},
+        "railEnd": {"x": 6.1031456, "y": 2.6795833},
+        "canRotate": false,
+        "useAngleLimit": false,
+        "minAngleDeg": -180,
+        "maxAngleDeg": 180
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": -0.6427876, "y": -0.7660444}
+    },
+    {
+      "id": 17,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.24, "y": 0.14},
+      "initialPos": {"x": 3.7189365, "y": -2.6621554},
+      "solutionPos": {"x": 6.0189365, "y": -2.6621554},
+      "initialAngleDeg": 50,
+      "solutionAngleDeg": 80,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "railStart": {"x": 2.9189365, "y": -2.6621554},
+        "railEnd": {"x": 6.3189365, "y": -2.6621554},
+        "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": 30,
+        "maxAngleDeg": 85
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1.0, "y": 0.0},
+      "referenceOut": {"x": -0.9396926, "y": 0.3420201}
     }
   ],
-  "obstacles": [],
+  "obstacles": [
+    {
+      "id": 40,
+      "position": {"x": 0.32, "y": 0.0},
+      "size": {"x": 0.34, "y": 3.9},
+      "angleDeg": 0
+    }
+  ],
   "switches": [
     {
       "id": 60,
-      "position": {"x": -4.0, "y": 0.15},
-      "size": {"x": 0.48, "y": 0.48},
+      "position": {"x": -2.5, "y": 2.65},
+      "size": {"x": 0.52, "y": 0.52},
+      "angleDeg": 0,
       "requiredColor": "White",
       "mode": "Hold",
       "blocksLaser": false
     },
     {
       "id": 61,
-      "position": {"x": 2.3714599, "y": -0.8},
-      "size": {"x": 0.48, "y": 0.48},
+      "position": {"x": -1.27, "y": -2.65},
+      "size": {"x": 0.52, "y": 0.52},
+      "angleDeg": 0,
       "requiredColor": "White",
       "mode": "Hold",
       "blocksLaser": false
@@ -123,39 +222,42 @@
   "gates": [
     {
       "id": 70,
-      "position": {"x": 0.4, "y": 2.5},
-      "size": {"x": 0.22, "y": 1.0},
-      "openPosition": {"x": 0.4, "y": 3.7},
+      "position": {"x": 0.32, "y": 2.65},
+      "size": {"x": 0.24, "y": 1.46},
+      "angleDeg": 0,
+      "openPosition": {"x": 0.32, "y": 1.1},
       "switchIds": [
         60,
         61
       ],
       "logic": "All",
-      "speed": 3.5
+      "speed": 4.2
     },
     {
       "id": 71,
-      "position": {"x": -2.16, "y": -0.0312813},
-      "size": {"x": 0.8, "y": 0.25},
-      "openPosition": {"x": -3.46, "y": -0.0312813},
+      "position": {"x": 0.32, "y": -2.65},
+      "size": {"x": 0.24, "y": 1.46},
+      "angleDeg": 0,
+      "openPosition": {"x": 0.32, "y": -1.1},
       "switchIds": [
-        60
+        60,
+        61
       ],
-      "logic": "Any",
-      "speed": 3.5
+      "logic": "All",
+      "speed": 4.2
     }
   ],
   "hazards": [
     {
       "id": 90,
-      "position": {"x": 0.4, "y": -0.75},
+      "position": {"x": -5.15, "y": -1.85},
       "size": {"x": 0.56, "y": 0.56},
       "angleDeg": 0,
       "blocksLaser": true
     },
     {
       "id": 91,
-      "position": {"x": 5.3, "y": 0.85},
+      "position": {"x": -1.5, "y": 1.16},
       "size": {"x": 0.56, "y": 0.56},
       "angleDeg": 0,
       "blocksLaser": true
@@ -164,19 +266,69 @@
   "receivers": [
     {
       "id": 80,
-      "position": {"x": 2.5, "y": 0.95},
-      "size": {"x": 0.58, "y": 0.58},
+      "position": {"x": 3.9, "y": 0.1},
+      "size": {"x": 0.68, "y": 0.68},
+      "angleDeg": 0,
       "requiredColor": "White",
-      "exactColor": false,
+      "exactColor": true,
       "blocksLaser": true
     },
     {
       "id": 81,
-      "position": {"x": -0.435, "y": -3.0190689},
-      "size": {"x": 0.58, "y": 0.58},
+      "position": {"x": 1.9, "y": -1.1759206},
+      "size": {"x": 0.68, "y": 0.68},
+      "angleDeg": 0,
       "requiredColor": "White",
-      "exactColor": false,
+      "exactColor": true,
       "blocksLaser": true
+    }
+  ],
+  "routes": [
+    {
+      "name": "近门斜射",
+      "clue": "升起离上方闸门最近的镜子，把白光反射到右下方。",
+      "via": [
+        14
+      ],
+      "overrides": []
+    },
+    {
+      "name": "中天垂落",
+      "clue": "让白光越过第一面镜子，再用中间的镜子将光竖直向下反射。",
+      "via": [
+        15
+      ],
+      "overrides": [
+        {
+          "id": 14,
+          "position": {"x": 1.7898792, "y": 0.8634415},
+          "angleDeg": 155
+        },
+        {
+          "id": 15,
+          "position": {"x": 3.9494975, "y": 2.6994975},
+          "angleDeg": 135
+        }
+      ]
+    },
+    {
+      "name": "远端回望",
+      "clue": "让白光越过前两面镜子，在最右侧向左下方反射。",
+      "via": [
+        16
+      ],
+      "overrides": [
+        {
+          "id": 14,
+          "position": {"x": 1.7898792, "y": 0.8634415},
+          "angleDeg": 155
+        },
+        {
+          "id": 16,
+          "position": {"x": 6.1031456, "y": 2.6795833},
+          "angleDeg": 115
+        }
+      ]
     }
   ]
 }

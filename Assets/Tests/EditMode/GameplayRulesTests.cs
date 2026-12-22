@@ -78,12 +78,15 @@ namespace Lumina.Tests.EditMode
             Assert.Less(Vector2.Distance(new Vector2(4f, 1f), exitOrigin), 1e-4f);
             Assert.Less(Vector2.Distance(Vector2.right, exitDir), 1e-4f);
 
-            // 2. 引力透镜 RK4 弯曲与事件视界吞噬
+            // 2. 试炼「引力核心」使用 0.60 的引力强度。同一入射轨迹在强场中则会落入视界。
             var bent = OpticalMath.TraceGravityWellRK4(new Vector2(-1.7f, 1.5f), Vector2.right,
-                Vector2.zero, 3.2f, 0.44f, 2.35f, 44, 0.22f, out Vector2 bentDir, out bool swallowedOuter);
+                Vector2.zero, .60f, 0.44f, 2.35f, 44, 0.22f, out Vector2 bentDir, out bool swallowedOuter);
             Assert.IsFalse(swallowedOuter);
             Assert.Greater(bent.Count, 5);
             Assert.Less(bentDir.y, -0.15f, "经过黑洞上方的光应向下弯曲");
+            OpticalMath.TraceGravityWellRK4(new Vector2(-1.7f, 1.5f), Vector2.right,
+                Vector2.zero, 3.2f, 0.44f, 2.35f, 44, 0.22f, out _, out bool swallowedStrong);
+            Assert.IsTrue(swallowedStrong, "同一路径的强场应将光捕获");
 
             OpticalMath.TraceGravityWellRK4(new Vector2(-2.2f, 0.1f), Vector2.right,
                 Vector2.zero, 3.2f, 0.44f, 2.35f, 44, 0.22f, out _, out bool swallowedInner);

@@ -12,6 +12,34 @@ namespace Lumina.Tests.EditMode
     /// <summary>对照十二关及刻意破坏的关卡，核查离线光路、终点诊断与暂态通关判据。</summary>
     public sealed class LevelSolvabilityValidatorTests
     {
+        /// <summary>每条解必须独立从闭门态达到稳态，判定基于实际到靶路径，不依赖所选提示。</summary>
+        [TestCase(4),TestCase(5),TestCase(6),TestCase(7),TestCase(8)]
+        [TestCase(9),TestCase(10),TestCase(11),TestCase(12)]
+        public void CampaignRoutesAreDistinctAndStable(int id)
+        {
+            var level = LevelJsonValidator.Read(id);
+            Assert.GreaterOrEqual(level.routes.Length,2);
+            for (int i=0;i<level.routes.Length;i++)
+            {
+                var route=level.routes[i];
+                var report=LevelSolvabilityValidator.Evaluate(level,i);
+                Assert.IsFalse(report.Initial.EverCleared || report.Initial.AnyHazardTriggered,route.name);
+                var final=report.Solution;
+                string path=string.Join(" ",final.Trace.Segments.Select(s=>s.HitSurfaceId));
+                Assert.IsTrue(report.Passed && final.Targets.All(t=>t.Satisfied),route.name+" 命中 "+path);
+                Assert.IsFalse(final.Trace.Stats.WasTruncated,route.name);
+                Assert.AreEqual(i,RouteResult.Measure(level,final.Trace).Index,route.name+" 途经 "+path);
+                int moves=0;
+                foreach (var o in level.optics.Where(o=>o.interactive))
+                {
+                    var pose=route.Pose(o.id,new Lumina.GameplayLogic.OpticPose(o.solutionPos,o.solutionAngleDeg));
+                    if (Vector2.Distance(pose.Position,o.initialPos)>.001f) moves++;
+                    if (Mathf.Abs(Mathf.DeltaAngle(pose.AngleDeg,o.initialAngleDeg))>.001f) moves++;
+                }
+                Assert.That(moves,Is.InRange(1,level.parMoves),route.name);
+            }
+        }
+
         [TestCase(1), TestCase(2), TestCase(3), TestCase(4)]
         [TestCase(5), TestCase(6), TestCase(7), TestCase(8)]
         [TestCase(9), TestCase(10), TestCase(11), TestCase(12)]

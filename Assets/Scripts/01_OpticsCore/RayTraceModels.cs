@@ -35,7 +35,8 @@ namespace Lumina.OpticsCore
     {
         public float RayOriginEpsilon = 0.0025f;
         public int MaxBounces = 20;
-        public int MaxTotalSegments = 128;
+        // 保持新建求解器与三个场景、课程实验的全图光段预算一致。
+        public int MaxTotalSegments = 64;
         public float MaxRayDistance = 40f;
         public float MinEnergyThreshold = 0.05f;
         public float SplitterEnergyFactor = 0.55f;

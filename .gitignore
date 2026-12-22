@@ -17,10 +17,13 @@
 /*.user
 /*.userprefs
 
-# 保留 README 中链接的 Windows 发行包
+# 保留发行压缩包，解压目录和其他构建中间文件继续忽略
 /Build/
 /Builds/*
 !/Builds/LuminaReflect-Windows-x64.zip
+!/Builds/LuminaReflect2D_Win64.zip
+!/Builds/LuminaReflect2D_Linux64.tar.gz
+!/Builds/LuminaReflect2D_macOS.zip
 
 # 本地工具配置与凭据
 /.agents/

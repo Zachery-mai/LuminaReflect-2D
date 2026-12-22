@@ -1,0 +1,1157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="123" result="Passed" total="123" passed="123" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 14:03:41Z" duration="272.3958455">
+  <test-suite type="TestSuite" id="1143" name="LuminaReflect2D" fullname="LuminaReflect2D" runstate="Runnable" testcasecount="123" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 14:03:41Z" duration="272.395846" total="123" passed="123" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1136" name="Lumina.Tests.PlayMode.dll" fullname="/tmp/lumina-modes.nbxoKSBX/project/Library/ScriptAssemblies/Lumina.Tests.PlayMode.dll" runstate="Runnable" testcasecount="123" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 14:03:41Z" duration="272.391248" total="123" passed="123" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1107331" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1137" name="Lumina" fullname="Lumina" runstate="Runnable" testcasecount="123" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 14:03:41Z" duration="272.390441" total="123" passed="123" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1138" name="Tests" fullname="Lumina.Tests" runstate="Runnable" testcasecount="123" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 14:03:41Z" duration="272.389842" total="123" passed="123" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1139" name="PlayMode" fullname="Lumina.Tests.PlayMode" runstate="Runnable" testcasecount="123" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 14:03:41Z" duration="272.389184" total="123" passed="123" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="AlgorithmLabTests" fullname="Lumina.Tests.PlayMode.AlgorithmLabTests" classname="Lumina.Tests.PlayMode.AlgorithmLabTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 13:59:10Z" duration="0.614039" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1002" name="NarrowViewportPreservesBenchWidthWhenTheWindowChanges" fullname="Lumina.Tests.PlayMode.AlgorithmLabTests.NarrowViewportPreservesBenchWidthWhenTheWindowChanges" methodname="NarrowViewportPreservesBenchWidthWhenTheWindowChanges" classname="Lumina.Tests.PlayMode.AlgorithmLabTests" runstate="Runnable" seed="125199569" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 13:59:09Z" duration="0.422671" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+              </test-case>
+              <test-case id="1003" name="PresetsExerciseBothBackendsAndRestoreSettings" fullname="Lumina.Tests.PlayMode.AlgorithmLabTests.PresetsExerciseBothBackendsAndRestoreSettings" methodname="PresetsExerciseBothBackendsAndRestoreSettings" classname="Lumina.Tests.PlayMode.AlgorithmLabTests" runstate="Runnable" seed="92177003" result="Passed" start-time="2026-12-18 13:59:09Z" end-time="2026-12-18 13:59:10Z" duration="0.183796" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1004" name="CampaignUIScreenTests" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" testcasecount="76" result="Passed" start-time="2026-12-18 13:59:10Z" end-time="2026-12-18 14:03:38Z" duration="267.952164" total="76" passed="76" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1017" name="BoardsStayClearOfHUD" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.BoardsStayClearOfHUD" methodname="BoardsStayClearOfHUD" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1059877942" result="Passed" start-time="2026-12-18 13:59:10Z" end-time="2026-12-18 13:59:22Z" duration="12.099210" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="CampaignRoutes04" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes04" methodname="CampaignRoutes04" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1335761326" result="Passed" start-time="2026-12-18 13:59:22Z" end-time="2026-12-18 13:59:24Z" duration="1.852011" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L04 A 赤光直取 步数 3/3 反射 3 光程 16.14 能量 0.885
+光路实测 L04 B 叠色留红 步数 3/3 反射 3 光程 16.14 能量 0.885
+]]></output>
+              </test-case>
+              <test-case id="1006" name="CampaignRoutes05" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes05" methodname="CampaignRoutes05" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1901027567" result="Passed" start-time="2026-12-18 13:59:24Z" end-time="2026-12-18 13:59:25Z" duration="1.725230" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L05 A 北枝南引 步数 4/4 反射 3 光程 24.59 能量 1.056
+光路实测 L05 B 南枝北引 步数 4/4 反射 3 光程 21.94 能量 1.056
+]]></output>
+              </test-case>
+              <test-case id="1007" name="CampaignRoutes06" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes06" methodname="CampaignRoutes06" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="92958112" result="Passed" start-time="2026-12-18 13:59:25Z" end-time="2026-12-18 13:59:27Z" duration="1.740540" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L06 A 上隙短折 步数 5/5 反射 2 光程 13.79 能量 0.922
+光路实测 L06 B 下隙回环 步数 5/5 反射 3 光程 19.07 能量 0.885
+]]></output>
+              </test-case>
+              <test-case id="1008" name="CampaignRoutes07" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes07" methodname="CampaignRoutes07" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1117107704" result="Passed" start-time="2026-12-18 13:59:27Z" end-time="2026-12-18 13:59:29Z" duration="1.776579" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L07 A 左翼登星 步数 5/5 反射 4 光程 28.05 能量 0.528
+光路实测 L07 B 右翼登星 步数 5/5 反射 4 光程 28.05 能量 0.507
+]]></output>
+              </test-case>
+              <test-case id="1009" name="CampaignRoutes08" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes08" methodname="CampaignRoutes08" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1584714482" result="Passed" start-time="2026-12-18 13:59:29Z" end-time="2026-12-18 13:59:31Z" duration="2.380332" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L08 A 双翼合璧 步数 6/6 反射 4 光程 18.02 能量 1.843
+光路实测 L08 B 赤虹斜照 步数 6/6 反射 4 光程 24.11 能量 1.843
+光路实测 L08 C 碧虹斜照 步数 6/6 反射 4 光程 24.11 能量 1.843
+光路实测 L08 D 双虹交汇 步数 6/6 反射 4 光程 30.21 能量 1.843
+]]></output>
+              </test-case>
+              <test-case id="1010" name="CampaignRoutes09" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes09" methodname="CampaignRoutes09" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1825798561" result="Passed" start-time="2026-12-18 13:59:31Z" end-time="2026-12-18 13:59:33Z" duration="2.148215" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L09 A 近门斜射 步数 7/7 反射 6 光程 31.69 能量 0.993
+光路实测 L09 B 中天垂落 步数 7/7 反射 6 光程 33.16 能量 0.993
+光路实测 L09 C 远端回望 步数 7/7 反射 6 光程 35.97 能量 0.993
+]]></output>
+              </test-case>
+              <test-case id="1011" name="CampaignRoutes10" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes10" methodname="CampaignRoutes10" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1519092245" result="Passed" start-time="2026-12-18 13:59:33Z" end-time="2026-12-18 13:59:36Z" duration="2.464278" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L10 A 六折长廊 步数 7/7 反射 6 光程 28.68 能量 0.783
+光路实测 L10 B 左翼折线 步数 6/7 反射 6 光程 26.48 能量 0.734
+光路实测 L10 C 穿隙斜射 步数 7/7 反射 6 光程 26.20 能量 0.652
+]]></output>
+              </test-case>
+              <test-case id="1012" name="CampaignRoutes11" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes11" methodname="CampaignRoutes11" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1438431341" result="Passed" start-time="2026-12-18 13:59:36Z" end-time="2026-12-18 13:59:38Z" duration="2.232129" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L11 A 直角折返 步数 8/8 反射 7 光程 35.02 能量 1.364
+光路实测 L11 B 远星回环 步数 8/8 反射 7 光程 38.80 能量 1.376
+光路实测 L11 C 近星回环 步数 8/8 反射 7 光程 34.73 能量 1.312
+]]></output>
+              </test-case>
+              <test-case id="1013" name="CampaignRoutes12" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutes12" methodname="CampaignRoutes12" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="618699797" result="Passed" start-time="2026-12-18 13:59:38Z" end-time="2026-12-18 13:59:43Z" duration="4.481376" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[光路实测 L12 A 方阵齐发 步数 9/9 反射 6 光程 36.90 能量 2.088
+光路实测 L12 B 天弧引光 步数 8/9 反射 6 光程 38.42 能量 2.109
+光路实测 L12 C 地弦穿梭 步数 8/9 反射 6 光程 35.67 能量 2.039
+光路实测 L12 D 双弧交辉 步数 7/9 反射 6 光程 37.19 能量 2.060
+]]></output>
+              </test-case>
+              <test-case id="1014" name="CampaignRoutesFullJourney" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CampaignRoutesFullJourney" methodname="CampaignRoutesFullJourney" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1822348652" result="Passed" start-time="2026-12-18 13:59:43Z" end-time="2026-12-18 13:59:46Z" duration="3.061352" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="CurrentLabUsesCampaignTrialAndVoyageOptics" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.CurrentLabUsesCampaignTrialAndVoyageOptics" methodname="CurrentLabUsesCampaignTrialAndVoyageOptics" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="488496716" result="Passed" start-time="2026-12-18 13:59:46Z" end-time="2026-12-18 13:59:49Z" duration="3.798132" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1038" name="EndlessChallengeCodeAndResume" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.EndlessChallengeCodeAndResume" methodname="EndlessChallengeCodeAndResume" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="527642239" result="Passed" start-time="2026-12-18 13:59:49Z" end-time="2026-12-18 13:59:53Z" duration="3.562800" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="EndlessGeneratedRoutes" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.EndlessGeneratedRoutes" methodname="EndlessGeneratedRoutes" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1066143377" result="Passed" start-time="2026-12-18 13:59:53Z" end-time="2026-12-18 13:59:59Z" duration="6.344948" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="GuidanceMatchesTheSelectedMode" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.GuidanceMatchesTheSelectedMode" methodname="GuidanceMatchesTheSelectedMode" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="565780373" result="Passed" start-time="2026-12-18 13:59:59Z" end-time="2026-12-18 14:00:09Z" duration="9.642497" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="MergedAllModes" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.MergedAllModes" methodname="MergedAllModes" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1915047317" result="Passed" start-time="2026-12-18 14:00:09Z" end-time="2026-12-18 14:00:50Z" duration="41.412781" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[开始操作 1 光之初折
+基础通关 1 光之初折 Physics2D 手势 1/1 反射 1 星级 3
+开始操作 2 轨道折返
+基础通关 2 轨道折返 Physics2D 手势 2/2 反射 2 星级 3
+开始操作 3 限角迷廊
+基础通关 3 限角迷廊 Physics2D 手势 3/3 反射 3 星级 3
+开始操作 4 纯红滤谱
+基础通关 4 纯红滤谱 Physics2D 手势 3/3 反射 3 星级 3
+开始操作 5 虫洞折跃
+基础通关 5 虫洞折跃 Physics2D 手势 4/4 反射 4 星级 3
+开始操作 6 折射禁区
+基础通关 6 折射禁区 Physics2D 手势 5/5 反射 2 星级 3
+开始操作 7 光谱重聚
+基础通关 7 光谱重聚 Physics2D 手势 5/6 反射 5 星级 3
+开始操作 8 纯色炼金
+基础通关 8 纯色炼金 Physics2D 手势 6/6 反射 4 星级 3
+开始操作 9 双虫洞迷阵
+基础通关 9 双虫洞迷阵 Physics2D 手势 7/7 反射 6 星级 3
+开始操作 10 危险镜廊
+基础通关 10 危险镜廊 Physics2D 手势 7/7 反射 6 星级 3
+开始操作 11 三原色阵
+基础通关 11 三原色阵 Physics2D 手势 8/8 反射 7 星级 3
+开始操作 12 大统一光阵
+基础通关 12 大统一光阵 Physics2D 手势 6/7 反射 4 星级 3
+远征通关 1 微光初现 Physics2D 手势 3/3 反射 2 用时 3.00
+远征通关 2 星座遗迹 Physics2D 手势 5/5 反射 1 用时 2.22
+远征通关 3 昨日回响 Physics2D 手势 3/4 反射 4 用时 3.77
+远征通关 4 时间悖论 Physics2D 手势 5/6 反射 5 用时 3.83
+远征通关 5 镜界彼端 Physics2D 手势 5/6 反射 6 用时 1.87
+远征通关 6 破碎星穹 Physics2D 手势 6/7 反射 6 用时 2.95
+远征通关 7 星舰逃逸 Physics2D 手势 6/6 反射 6 用时 22.40
+远征通关 8 噬星者 Physics2D 手势 8/8 反射 3 用时 19.84
+]]></output>
+              </test-case>
+              <test-case id="1034" name="MergedAllRifts" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.MergedAllRifts" methodname="MergedAllRifts" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="950018796" result="Passed" start-time="2026-12-18 14:00:50Z" end-time="2026-12-18 14:00:57Z" duration="6.525800" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[开始操作 1 曲镜双脉
+基础通关 1 曲镜双脉 Physics2D 手势 4/4 反射 3 星级 3
+开始操作 2 视界引力
+基础通关 2 视界引力 Physics2D 手势 4/4 反射 3 星级 3
+开始操作 3 双星引力峡谷
+基础通关 3 双星引力峡谷 Physics2D 手势 4/4 反射 3 星级 3
+开始操作 4 牛顿光谱
+基础通关 4 牛顿光谱 Physics2D 手势 3/4 反射 3 星级 3
+开始操作 5 虫洞折跃
+基础通关 5 虫洞折跃 Physics2D 手势 4/4 反射 4 星级 3
+开始操作 6 引力色散
+基础通关 6 引力色散 Physics2D 手势 4/5 反射 3 星级 3
+开始操作 7 光谱重聚
+基础通关 7 光谱重聚 Physics2D 手势 5/6 反射 5 星级 3
+开始操作 8 增能拓扑
+基础通关 8 增能拓扑 Physics2D 手势 5/5 反射 2 星级 3
+开始操作 9 双虫洞迷阵
+基础通关 9 双虫洞迷阵 Physics2D 手势 7/7 反射 6 星级 3
+开始操作 10 虫洞双锁密室
+基础通关 10 虫洞双锁密室 Physics2D 手势 9/9 反射 8 星级 3
+开始操作 11 暗域星穹工坊
+基础通关 11 暗域星穹工坊 Physics2D 手势 7/7 反射 4 星级 3
+开始操作 12 大统一光阵
+基础通关 12 大统一光阵 Physics2D 手势 6/7 反射 4 星级 3
+]]></output>
+              </test-case>
+              <test-case id="1016" name="NavigateSettingsChaptersPlayVictoryAndLab" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.NavigateSettingsChaptersPlayVictoryAndLab" methodname="NavigateSettingsChaptersPlayVictoryAndLab" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="155203901" result="Passed" start-time="2026-12-18 14:00:57Z" end-time="2026-12-18 14:01:02Z" duration="5.253203" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="PairedClearIsOptional" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.PairedClearIsOptional" methodname="PairedClearIsOptional" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1453417792" result="Passed" start-time="2026-12-18 14:01:02Z" end-time="2026-12-18 14:01:04Z" duration="2.083634" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[开始操作 1 光之初折
+基础通关 1 光之初折 Physics2D 手势 1/1 反射 1 星级 3
+]]></output>
+              </test-case>
+              <test-case id="1015" name="ReplacingMainMenuReleasesItsControlsAndRebuildsTheSelectionPage" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.ReplacingMainMenuReleasesItsControlsAndRebuildsTheSelectionPage" methodname="ReplacingMainMenuReleasesItsControlsAndRebuildsTheSelectionPage" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1023633126" result="Passed" start-time="2026-12-18 14:01:04Z" end-time="2026-12-18 14:01:06Z" duration="1.614978" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="Stardust01" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Stardust01" methodname="Stardust01" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="675282575" result="Passed" start-time="2026-12-18 14:01:06Z" end-time="2026-12-18 14:01:10Z" duration="4.587288" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1053" name="Stardust02" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Stardust02" methodname="Stardust02" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1827805909" result="Passed" start-time="2026-12-18 14:01:10Z" end-time="2026-12-18 14:01:14Z" duration="3.252239" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1054" name="Stardust03" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Stardust03" methodname="Stardust03" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1100504313" result="Passed" start-time="2026-12-18 14:01:14Z" end-time="2026-12-18 14:01:15Z" duration="1.739218" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="Stardust04" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Stardust04" methodname="Stardust04" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1128902784" result="Passed" start-time="2026-12-18 14:01:15Z" end-time="2026-12-18 14:01:19Z" duration="3.752869" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="Stardust05" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Stardust05" methodname="Stardust05" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="2044261844" result="Passed" start-time="2026-12-18 14:01:19Z" end-time="2026-12-18 14:01:23Z" duration="3.396489" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1057" name="Stardust06" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Stardust06" methodname="Stardust06" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="978016911" result="Passed" start-time="2026-12-18 14:01:23Z" end-time="2026-12-18 14:01:26Z" duration="3.507012" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1058" name="StardustArchive" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.StardustArchive" methodname="StardustArchive" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="727389159" result="Passed" start-time="2026-12-18 14:01:26Z" end-time="2026-12-18 14:01:31Z" duration="4.477377" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1033" name="TestRiftLayout" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-18 14:01:31Z" end-time="2026-12-18 14:01:45Z" duration="14.768226" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                </properties>
+                <test-case id="1021" name="TestRiftLayout(1)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(1)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1109537170" result="Passed" start-time="2026-12-18 14:01:31Z" end-time="2026-12-18 14:01:32Z" duration="1.257336" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 1 曲镜双脉
+基础通关 1 曲镜双脉 Analytical2D 手势 4/4 反射 3 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1022" name="TestRiftLayout(2)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(2)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="241889876" result="Passed" start-time="2026-12-18 14:01:32Z" end-time="2026-12-18 14:01:33Z" duration="1.139017" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 2 视界引力
+基础通关 2 视界引力 Analytical2D 手势 4/4 反射 3 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1023" name="TestRiftLayout(3)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(3)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1856297086" result="Passed" start-time="2026-12-18 14:01:33Z" end-time="2026-12-18 14:01:34Z" duration="1.146848" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 3 双星引力峡谷
+基础通关 3 双星引力峡谷 Analytical2D 手势 4/4 反射 3 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1024" name="TestRiftLayout(4)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(4)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="481438068" result="Passed" start-time="2026-12-18 14:01:34Z" end-time="2026-12-18 14:01:35Z" duration="1.198559" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 4 牛顿光谱
+基础通关 4 牛顿光谱 Analytical2D 手势 3/4 反射 3 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1025" name="TestRiftLayout(5)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(5)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1697330662" result="Passed" start-time="2026-12-18 14:01:35Z" end-time="2026-12-18 14:01:36Z" duration="1.195142" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 5 虫洞折跃
+基础通关 5 虫洞折跃 Analytical2D 手势 4/4 反射 4 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1026" name="TestRiftLayout(6)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(6)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="285327673" result="Passed" start-time="2026-12-18 14:01:36Z" end-time="2026-12-18 14:01:38Z" duration="1.267463" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 6 引力色散
+基础通关 6 引力色散 Analytical2D 手势 4/5 反射 3 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1027" name="TestRiftLayout(7)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(7)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1730246759" result="Passed" start-time="2026-12-18 14:01:38Z" end-time="2026-12-18 14:01:39Z" duration="1.190079" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 7 光谱重聚
+基础通关 7 光谱重聚 Analytical2D 手势 5/6 反射 5 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1028" name="TestRiftLayout(8)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(8)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="3742442" result="Passed" start-time="2026-12-18 14:01:39Z" end-time="2026-12-18 14:01:40Z" duration="1.525121" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 8 增能拓扑
+基础通关 8 增能拓扑 Analytical2D 手势 5/5 反射 2 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1029" name="TestRiftLayout(9)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(9)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1801649444" result="Passed" start-time="2026-12-18 14:01:40Z" end-time="2026-12-18 14:01:42Z" duration="1.154682" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 9 双虫洞迷阵
+基础通关 9 双虫洞迷阵 Analytical2D 手势 7/7 反射 6 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1030" name="TestRiftLayout(10)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(10)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="687498870" result="Passed" start-time="2026-12-18 14:01:42Z" end-time="2026-12-18 14:01:43Z" duration="1.209787" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 10 虫洞双锁密室
+基础通关 10 虫洞双锁密室 Analytical2D 手势 9/9 反射 8 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1031" name="TestRiftLayout(11)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(11)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1930675652" result="Passed" start-time="2026-12-18 14:01:43Z" end-time="2026-12-18 14:01:44Z" duration="1.210170" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 11 暗域星穹工坊
+基础通关 11 暗域星穹工坊 Analytical2D 手势 7/7 反射 4 星级 3
+]]></output>
+                </test-case>
+                <test-case id="1032" name="TestRiftLayout(12)" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TestRiftLayout(12)" methodname="TestRiftLayout" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="710398672" result="Passed" start-time="2026-12-18 14:01:44Z" end-time="2026-12-18 14:01:45Z" duration="1.272082" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[开始操作 12 大统一光阵
+基础通关 12 大统一光阵 Analytical2D 手势 6/7 反射 4 星级 3
+]]></output>
+                </test-case>
+              </test-suite>
+              <test-case id="1037" name="TrainingCompleteAllLessons" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TrainingCompleteAllLessons" methodname="TrainingCompleteAllLessons" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="960557136" result="Passed" start-time="2026-12-18 14:01:45Z" end-time="2026-12-18 14:01:51Z" duration="5.309881" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="TrialAnalyticalRoutes" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TrialAnalyticalRoutes" methodname="TrialAnalyticalRoutes" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="159575528" result="Passed" start-time="2026-12-18 14:01:51Z" end-time="2026-12-18 14:01:52Z" duration="1.644198" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="TrialMissResetAndReplay" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TrialMissResetAndReplay" methodname="TrialMissResetAndReplay" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1240927761" result="Passed" start-time="2026-12-18 14:01:52Z" end-time="2026-12-18 14:01:57Z" duration="4.315053" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="TrialPlaythrough" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TrialPlaythrough" methodname="TrialPlaythrough" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1181661511" result="Passed" start-time="2026-12-18 14:01:57Z" end-time="2026-12-18 14:02:26Z" duration="29.789848" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1040" name="TrialRoutesAndRules" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TrialRoutesAndRules" methodname="TrialRoutesAndRules" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="368356165" result="Passed" start-time="2026-12-18 14:02:26Z" end-time="2026-12-18 14:02:28Z" duration="2.049086" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="TrialStarMaps" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.TrialStarMaps" methodname="TrialStarMaps" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1920845250" result="Passed" start-time="2026-12-18 14:02:28Z" end-time="2026-12-18 14:02:31Z" duration="2.463396" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="Voyage01" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage01" methodname="Voyage01" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="2026207433" result="Passed" start-time="2026-12-18 14:02:31Z" end-time="2026-12-18 14:02:33Z" duration="1.911213" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 1 微光初现 Analytical2D 手势 3/3 反射 2 用时 2.02
+]]></output>
+              </test-case>
+              <test-case id="1060" name="Voyage02" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage02" methodname="Voyage02" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="2118116654" result="Passed" start-time="2026-12-18 14:02:33Z" end-time="2026-12-18 14:02:34Z" duration="1.674040" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 2 星座遗迹 Analytical2D 手势 5/5 反射 1 用时 1.34
+]]></output>
+              </test-case>
+              <test-case id="1061" name="Voyage03" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage03" methodname="Voyage03" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="866696145" result="Passed" start-time="2026-12-18 14:02:34Z" end-time="2026-12-18 14:02:36Z" duration="1.499590" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 3 昨日回响 Analytical2D 手势 3/4 反射 4 用时 2.78
+]]></output>
+              </test-case>
+              <test-case id="1062" name="Voyage04" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage04" methodname="Voyage04" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1521072184" result="Passed" start-time="2026-12-18 14:02:36Z" end-time="2026-12-18 14:02:38Z" duration="1.551526" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 4 时间悖论 Analytical2D 手势 5/6 反射 5 用时 2.83
+]]></output>
+              </test-case>
+              <test-case id="1063" name="Voyage05" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage05" methodname="Voyage05" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1317736614" result="Passed" start-time="2026-12-18 14:02:38Z" end-time="2026-12-18 14:02:39Z" duration="1.534702" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 5 镜界彼端 Analytical2D 手势 5/6 反射 6 用时 0.88
+]]></output>
+              </test-case>
+              <test-case id="1064" name="Voyage06" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage06" methodname="Voyage06" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1423017661" result="Passed" start-time="2026-12-18 14:02:39Z" end-time="2026-12-18 14:02:41Z" duration="1.742895" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 6 破碎星穹 Analytical2D 手势 6/7 反射 6 用时 2.27
+]]></output>
+              </test-case>
+              <test-case id="1065" name="Voyage07" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage07" methodname="Voyage07" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="2072533663" result="Passed" start-time="2026-12-18 14:02:41Z" end-time="2026-12-18 14:02:42Z" duration="1.525898" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 7 星舰逃逸 Analytical2D 手势 6/6 反射 6 用时 21.50
+]]></output>
+              </test-case>
+              <test-case id="1066" name="Voyage08" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.Voyage08" methodname="Voyage08" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="849966382" result="Passed" start-time="2026-12-18 14:02:42Z" end-time="2026-12-18 14:02:45Z" duration="2.274441" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 8 噬星者 Analytical2D 手势 8/8 反射 3 用时 21.03
+]]></output>
+              </test-case>
+              <test-case id="1044" name="VoyageAim01" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageAim01" methodname="VoyageAim01" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="2107331013" result="Passed" start-time="2026-12-18 14:02:45Z" end-time="2026-12-18 14:02:46Z" duration="1.114775" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="VoyageAim02" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageAim02" methodname="VoyageAim02" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="225029720" result="Passed" start-time="2026-12-18 14:02:46Z" end-time="2026-12-18 14:02:47Z" duration="1.106161" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="VoyageBriefingPausesMidFlight" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageBriefingPausesMidFlight" methodname="VoyageBriefingPausesMidFlight" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1477846286" result="Passed" start-time="2026-12-18 14:02:47Z" end-time="2026-12-18 14:02:49Z" duration="2.021859" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="VoyageBriefingsTeachAllStagesWithoutChangingMission" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageBriefingsTeachAllStagesWithoutChangingMission" methodname="VoyageBriefingsTeachAllStagesWithoutChangingMission" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1057967089" result="Passed" start-time="2026-12-18 14:02:49Z" end-time="2026-12-18 14:03:03Z" duration="14.128318" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1067" name="VoyageJourney" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageJourney" methodname="VoyageJourney" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="665245152" result="Passed" start-time="2026-12-18 14:03:03Z" end-time="2026-12-18 14:03:11Z" duration="7.944499" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[远征通关 1 微光初现 Physics2D 手势 3/3 反射 2 用时 3.01
+远征通关 2 星座遗迹 Physics2D 手势 5/5 反射 1 用时 2.22
+远征通关 3 昨日回响 Physics2D 手势 3/4 反射 4 用时 3.77
+远征通关 4 时间悖论 Physics2D 手势 5/6 反射 5 用时 3.83
+远征通关 5 镜界彼端 Physics2D 手势 5/6 反射 6 用时 1.87
+远征通关 6 破碎星穹 Physics2D 手势 6/7 反射 6 用时 2.95
+远征通关 7 星舰逃逸 Physics2D 手势 6/6 反射 6 用时 22.40
+远征通关 8 噬星者 Physics2D 手势 8/8 反射 3 用时 19.84
+]]></output>
+              </test-case>
+              <test-case id="1069" name="VoyagePrecisionCounter" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyagePrecisionCounter" methodname="VoyagePrecisionCounter" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="2071166592" result="Passed" start-time="2026-12-18 14:03:11Z" end-time="2026-12-18 14:03:12Z" duration="1.553865" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1068" name="VoyagePrecisionShield" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyagePrecisionShield" methodname="VoyagePrecisionShield" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="221325291" result="Passed" start-time="2026-12-18 14:03:12Z" end-time="2026-12-18 14:03:14Z" duration="1.477655" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="VoyageSkillCounterAndManualFinish" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillCounterAndManualFinish" methodname="VoyageSkillCounterAndManualFinish" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1534595378" result="Passed" start-time="2026-12-18 14:03:14Z" end-time="2026-12-18 14:03:15Z" duration="1.179155" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="VoyageSkillCounterLosesLock" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillCounterLosesLock" methodname="VoyageSkillCounterLosesLock" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="909872535" result="Passed" start-time="2026-12-18 14:03:15Z" end-time="2026-12-18 14:03:16Z" duration="0.789200" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="VoyageSkillDoubleEcho" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillDoubleEcho" methodname="VoyageSkillDoubleEcho" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="278923695" result="Passed" start-time="2026-12-18 14:03:16Z" end-time="2026-12-18 14:03:17Z" duration="1.182844" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="VoyageSkillFold" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillFold" methodname="VoyageSkillFold" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="341581893" result="Passed" start-time="2026-12-18 14:03:17Z" end-time="2026-12-18 14:03:18Z" duration="1.109602" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1070" name="VoyageSkillJumpAndShield" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillJumpAndShield" methodname="VoyageSkillJumpAndShield" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="518386777" result="Passed" start-time="2026-12-18 14:03:18Z" end-time="2026-12-18 14:03:19Z" duration="1.120432" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="VoyageSkillJumpNeedsAnActivePathAndCorrectTiming" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillJumpNeedsAnActivePathAndCorrectTiming" methodname="VoyageSkillJumpNeedsAnActivePathAndCorrectTiming" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1954119648" result="Passed" start-time="2026-12-18 14:03:19Z" end-time="2026-12-18 14:03:20Z" duration="0.764185" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="VoyageSkillJumpPreservesShieldAcrossStorms" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillJumpPreservesShieldAcrossStorms" methodname="VoyageSkillJumpPreservesShieldAcrossStorms" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1985101196" result="Passed" start-time="2026-12-18 14:03:20Z" end-time="2026-12-18 14:03:21Z" duration="0.814595" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="VoyageSkillSingleEcho" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillSingleEcho" methodname="VoyageSkillSingleEcho" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="360904074" result="Passed" start-time="2026-12-18 14:03:21Z" end-time="2026-12-18 14:03:22Z" duration="1.127526" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="VoyageSkillTwins" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSkillTwins" methodname="VoyageSkillTwins" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="931951093" result="Passed" start-time="2026-12-18 14:03:22Z" end-time="2026-12-18 14:03:23Z" duration="1.158085" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="VoyageSupportBattle" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSupportBattle" methodname="VoyageSupportBattle" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="494056998" result="Passed" start-time="2026-12-18 14:03:23Z" end-time="2026-12-18 14:03:27Z" duration="3.459033" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1075" name="VoyageSupportLaunchAndMemory" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageSupportLaunchAndMemory" methodname="VoyageSupportLaunchAndMemory" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1730770855" result="Passed" start-time="2026-12-18 14:03:27Z" end-time="2026-12-18 14:03:30Z" duration="3.261970" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="VoyageVisibleSignals" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.VoyageVisibleSignals" methodname="VoyageVisibleSignals" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="626427648" result="Passed" start-time="2026-12-18 14:03:30Z" end-time="2026-12-18 14:03:32Z" duration="1.918887" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[可见星序 1 Physics2D 3-2-4
+可见星序 2 Analytical2D 2-3-1
+可见星序 3 Physics2D 4-1-2
+可见星序 4 Analytical2D 3-2-4
+可见星序 5 Physics2D 3-2-4
+可见星序 6 Analytical2D 4-1-3
+]]></output>
+              </test-case>
+              <test-case id="1078" name="WorkshopBlueprintsArePlayableWithOnlyAuthoredControls" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.WorkshopBlueprintsArePlayableWithOnlyAuthoredControls" methodname="WorkshopBlueprintsArePlayableWithOnlyAuthoredControls" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="649975359" result="Passed" start-time="2026-12-18 14:03:32Z" end-time="2026-12-18 14:03:35Z" duration="2.677170" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="WorkshopCustomSolutionSurvivesEditingRetryAndRoundTrip" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.WorkshopCustomSolutionSurvivesEditingRetryAndRoundTrip" methodname="WorkshopCustomSolutionSurvivesEditingRetryAndRoundTrip" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="991922480" result="Passed" start-time="2026-12-18 14:03:35Z" end-time="2026-12-18 14:03:35Z" duration="0.725919" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="WorkshopInventoryKeepsSpawnPointsAndPlayableSolution" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.WorkshopInventoryKeepsSpawnPointsAndPlayableSolution" methodname="WorkshopInventoryKeepsSpawnPointsAndPlayableSolution" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="149038098" result="Passed" start-time="2026-12-18 14:03:35Z" end-time="2026-12-18 14:03:37Z" duration="1.553965" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1081" name="WorkshopVersioningPreservesLegacyFilesAndLinkedMechanisms" fullname="Lumina.Tests.PlayMode.CampaignUIScreenTests.WorkshopVersioningPreservesLegacyFilesAndLinkedMechanisms" methodname="WorkshopVersioningPreservesLegacyFilesAndLinkedMechanisms" classname="Lumina.Tests.PlayMode.CampaignUIScreenTests" runstate="Runnable" seed="1364210913" result="Passed" start-time="2026-12-18 14:03:37Z" end-time="2026-12-18 14:03:38Z" duration="0.778289" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1082" name="GameplayIntegrationTests" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.013507" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1095" name="CacheInvalidationPublishesOneEmptyResultOnResetAndOnDisable" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.CacheInvalidationPublishesOneEmptyResultOnResetAndOnDisable" methodname="CacheInvalidationPublishesOneEmptyResultOnResetAndOnDisable" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1679300133" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.002969" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1090" name="CacheStillTicksRgbChargeDropAndOneShotVictory" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.CacheStillTicksRgbChargeDropAndOneShotVictory" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.001315" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1088" name="CacheStillTicksRgbChargeDropAndOneShotVictory(Physics2D)" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.CacheStillTicksRgbChargeDropAndOneShotVictory(Physics2D)" methodname="CacheStillTicksRgbChargeDropAndOneShotVictory" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="881838146" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000738" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1089" name="CacheStillTicksRgbChargeDropAndOneShotVictory(Analytical2D)" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.CacheStillTicksRgbChargeDropAndOneShotVictory(Analytical2D)" methodname="CacheStillTicksRgbChargeDropAndOneShotVictory" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="2130318418" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000253" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1098" name="DeviceCallbacksCanInvalidateTraceBeforePublication" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.DeviceCallbacksCanInvalidateTraceBeforePublication" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.001183" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1096" name="DeviceCallbacksCanInvalidateTraceBeforePublication(False)" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.DeviceCallbacksCanInvalidateTraceBeforePublication(False)" methodname="DeviceCallbacksCanInvalidateTraceBeforePublication" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1853522663" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000723" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1097" name="DeviceCallbacksCanInvalidateTraceBeforePublication(True)" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.DeviceCallbacksCanInvalidateTraceBeforePublication(True)" methodname="DeviceCallbacksCanInvalidateTraceBeforePublication" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1432140863" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000175" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1083" name="DragKeepsAnchorSlidesAndCannotTunnelAcrossThinWall" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.DragKeepsAnchorSlidesAndCannotTunnelAcrossThinWall" methodname="DragKeepsAnchorSlidesAndCannotTunnelAcrossThinWall" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1581191440" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000980" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1092" name="ExternalChangesAndBackendsInvalidateExactlyOnce" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.ExternalChangesAndBackendsInvalidateExactlyOnce" methodname="ExternalChangesAndBackendsInvalidateExactlyOnce" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1277946282" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000514" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1091" name="GateTracksAnyAllDebounceAndEveryMovingFrame" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.GateTracksAnyAllDebounceAndEveryMovingFrame" methodname="GateTracksAnyAllDebounceAndEveryMovingFrame" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="222635536" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000660" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1093" name="NormalUpdateLoopAndSubscriptionsSurviveReenable" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.NormalUpdateLoopAndSubscriptionsSurviveReenable" methodname="NormalUpdateLoopAndSubscriptionsSurviveReenable" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1793814534" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.001364" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="PolygonNormalIncludesNonuniformScaleAndColliderOffset" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.PolygonNormalIncludesNonuniformScaleAndColliderOffset" methodname="PolygonNormalIncludesNonuniformScaleAndColliderOffset" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1780619495" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000758" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="RegistrationListenerMayImmediatelyDisableTheNewPart" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.RegistrationListenerMayImmediatelyDisableTheNewPart" methodname="RegistrationListenerMayImmediatelyDisableTheNewPart" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1964417373" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000495" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1084" name="RotationGestureAndResetDoNotLeaveCommandsOrSelection" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.RotationGestureAndResetDoNotLeaveCommandsOrSelection" methodname="RotationGestureAndResetDoNotLeaveCommandsOrSelection" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="173622975" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000522" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1085" name="RotationRespectsSweptObstaclesAndWrappedLimits" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.RotationRespectsSweptObstaclesAndWrappedLimits" methodname="RotationRespectsSweptObstaclesAndWrappedLimits" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1832037821" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000598" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1086" name="ScreenPickingIntersectsWorldPlaneWithTiltedCamera" fullname="Lumina.Tests.PlayMode.GameplayIntegrationTests.ScreenPickingIntersectsWorldPlaneWithTiltedCamera" methodname="ScreenPickingIntersectsWorldPlaneWithTiltedCamera" classname="Lumina.Tests.PlayMode.GameplayIntegrationTests" runstate="Runnable" seed="1805469275" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000586" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1099" name="LaserIntegrationPlayModeTests" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.918857" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1108" name="CampaignRoutesBothLockOrders" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.CampaignRoutesBothLockOrders" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.313240" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1106" name="CampaignRoutesBothLockOrders(True)" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.CampaignRoutesBothLockOrders(True)" methodname="CampaignRoutesBothLockOrders" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="456414790" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.157318" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1107" name="CampaignRoutesBothLockOrders(False)" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.CampaignRoutesBothLockOrders(False)" methodname="CampaignRoutesBothLockOrders" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="1330561328" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.155527" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1109" name="TestAll12LevelsSolvabilityRegression" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestAll12LevelsSolvabilityRegression" methodname="TestAll12LevelsSolvabilityRegression" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="69088701" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.291586" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[L01 Physics2D ：反射 1，段 2，目标 1，最大交点误差 5.99E-08，最大角度误差 0°
+L02 Physics2D ：反射 2，段 3，目标 1，最大交点误差 5.331E-07，最大角度误差 0°
+L03 Physics2D ：反射 3，段 4，目标 1，最大交点误差 2.666E-07，最大角度误差 0°
+L04 Physics2D 赤光直取：反射 3，段 5，目标 1，最大交点误差 4.805E-07，最大角度误差 7.072E-06°
+L04 Physics2D 叠色留红：反射 3，段 6，目标 1，最大交点误差 1.719E-06，最大角度误差 7.065E-06°
+L05 Physics2D 北枝南引：反射 3，段 5，目标 2，最大交点误差 9.537E-07，最大角度误差 0°
+L05 Physics2D 南枝北引：反射 3，段 5，目标 2，最大交点误差 5.331E-07，最大角度误差 0°
+L06 Physics2D 上隙短折：反射 2，段 5，目标 1，最大交点误差 1.907E-06，最大角度误差 1.366E-05°
+L06 Physics2D 下隙回环：反射 3，段 6，目标 1，最大交点误差 3.053E-06，最大角度误差 1.144E-05°
+L07 Physics2D 左翼登星：反射 4，段 6，目标 1，最大交点误差 1.147E-06，最大角度误差 0°
+L07 Physics2D 右翼登星：反射 4，段 6，目标 1，最大交点误差 1.192E-06，最大角度误差 0°
+L08 Physics2D 双翼合璧：反射 4，段 6，目标 1，最大交点误差 8.123E-07，最大角度误差 0°
+L08 Physics2D 赤虹斜照：反射 4，段 6，目标 1，最大交点误差 1.72E-06，最大角度误差 0°
+L08 Physics2D 碧虹斜照：反射 4，段 6，目标 1，最大交点误差 1.468E-06，最大角度误差 0°
+L08 Physics2D 双虹交汇：反射 4，段 6，目标 1，最大交点误差 1.72E-06，最大角度误差 0°
+L09 Physics2D 近门斜射：反射 6，段 10，目标 2，最大交点误差 1.289E-06，最大角度误差 0°
+L09 Physics2D 中天垂落：反射 6，段 10，目标 2，最大交点误差 5.331E-07，最大角度误差 0°
+L09 Physics2D 远端回望：反射 6，段 10，目标 2，最大交点误差 6.743E-07，最大角度误差 0°
+L10 Physics2D 六折长廊：反射 6，段 7，目标 1，最大交点误差 1.192E-06，最大角度误差 0°
+L10 Physics2D 左翼折线：反射 6，段 7，目标 1，最大交点误差 7.997E-07，最大角度误差 0°
+L10 Physics2D 穿隙斜射：反射 6，段 7，目标 1，最大交点误差 1.066E-06，最大角度误差 0°
+L11 Physics2D 直角折返：反射 7，段 15，目标 2，最大交点误差 7.373E-07，最大角度误差 0°
+L11 Physics2D 远星回环：反射 7，段 15，目标 2，最大交点误差 7.539E-07，最大角度误差 0°
+L11 Physics2D 近星回环：反射 7，段 15，目标 2，最大交点误差 8.429E-07，最大角度误差 0°
+L12 Physics2D 方阵齐发：反射 6，段 14，目标 3，最大交点误差 4.915E-07，最大角度误差 1.907E-06°
+L12 Physics2D 天弧引光：反射 6，段 14，目标 3，最大交点误差 5.331E-07，最大角度误差 1.907E-06°
+L12 Physics2D 地弦穿梭：反射 6，段 14，目标 3，最大交点误差 9.611E-07，最大角度误差 1.907E-06°
+L12 Physics2D 双弧交辉：反射 6，段 14，目标 3，最大交点误差 9.611E-07，最大角度误差 1.907E-06°
+L01 Analytical2D ：反射 1，段 2，目标 1，最大交点误差 5.99E-08，最大角度误差 0°
+L02 Analytical2D ：反射 2，段 3，目标 1，最大交点误差 5.331E-07，最大角度误差 0°
+L03 Analytical2D ：反射 3，段 4，目标 1，最大交点误差 2.666E-07，最大角度误差 0°
+L04 Analytical2D 赤光直取：反射 3，段 5，目标 1，最大交点误差 4.805E-07，最大角度误差 7.072E-06°
+L04 Analytical2D 叠色留红：反射 3，段 6，目标 1，最大交点误差 1.719E-06，最大角度误差 7.065E-06°
+L05 Analytical2D 北枝南引：反射 3，段 5，目标 2，最大交点误差 9.537E-07，最大角度误差 0°
+L05 Analytical2D 南枝北引：反射 3，段 5，目标 2，最大交点误差 5.331E-07，最大角度误差 0°
+L06 Analytical2D 上隙短折：反射 2，段 5，目标 1，最大交点误差 1.907E-06，最大角度误差 1.366E-05°
+L06 Analytical2D 下隙回环：反射 3，段 6，目标 1，最大交点误差 3.053E-06，最大角度误差 1.144E-05°
+L07 Analytical2D 左翼登星：反射 4，段 6，目标 1，最大交点误差 1.147E-06，最大角度误差 0°
+L07 Analytical2D 右翼登星：反射 4，段 6，目标 1，最大交点误差 1.192E-06，最大角度误差 0°
+L08 Analytical2D 双翼合璧：反射 4，段 6，目标 1，最大交点误差 8.123E-07，最大角度误差 0°
+L08 Analytical2D 赤虹斜照：反射 4，段 6，目标 1，最大交点误差 1.72E-06，最大角度误差 0°
+L08 Analytical2D 碧虹斜照：反射 4，段 6，目标 1，最大交点误差 1.468E-06，最大角度误差 0°
+L08 Analytical2D 双虹交汇：反射 4，段 6，目标 1，最大交点误差 1.72E-06，最大角度误差 0°
+L09 Analytical2D 近门斜射：反射 6，段 10，目标 2，最大交点误差 1.289E-06，最大角度误差 0°
+L09 Analytical2D 中天垂落：反射 6，段 10，目标 2，最大交点误差 5.331E-07，最大角度误差 0°
+L09 Analytical2D 远端回望：反射 6，段 10，目标 2，最大交点误差 6.743E-07，最大角度误差 0°
+L10 Analytical2D 六折长廊：反射 6，段 7，目标 1，最大交点误差 1.192E-06，最大角度误差 0°
+L10 Analytical2D 左翼折线：反射 6，段 7，目标 1，最大交点误差 7.997E-07，最大角度误差 0°
+L10 Analytical2D 穿隙斜射：反射 6，段 7，目标 1，最大交点误差 1.066E-06，最大角度误差 0°
+L11 Analytical2D 直角折返：反射 7，段 15，目标 2，最大交点误差 7.373E-07，最大角度误差 0°
+L11 Analytical2D 远星回环：反射 7，段 15，目标 2，最大交点误差 7.539E-07，最大角度误差 0°
+L11 Analytical2D 近星回环：反射 7，段 15，目标 2，最大交点误差 8.429E-07，最大角度误差 0°
+L12 Analytical2D 方阵齐发：反射 6，段 14，目标 3，最大交点误差 4.915E-07，最大角度误差 1.907E-06°
+L12 Analytical2D 天弧引光：反射 6，段 14，目标 3，最大交点误差 5.331E-07，最大角度误差 1.907E-06°
+L12 Analytical2D 地弦穿梭：反射 6，段 14，目标 3，最大交点误差 9.611E-07，最大角度误差 1.907E-06°
+L12 Analytical2D 双弧交辉：反射 6，段 14，目标 3，最大交点误差 9.611E-07，最大角度误差 1.907E-06°
+]]></output>
+              </test-case>
+              <test-case id="1102" name="TestDoubleBeamSplitterSegmentCap" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestDoubleBeamSplitterSegmentCap" methodname="TestDoubleBeamSplitterSegmentCap" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="1605364515" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.002722" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1103" name="TestObstacleOcclusionAndDynamicLaserGate" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestObstacleOcclusionAndDynamicLaserGate" methodname="TestObstacleOcclusionAndDynamicLaserGate" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="1402749828" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.001558" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="TestParallelMirrorsMaxBounceTruncation" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestParallelMirrorsMaxBounceTruncation" methodname="TestParallelMirrorsMaxBounceTruncation" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="1652047136" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000561" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1105" name="TestPhysicsVsAnalyticalEngineConsistency" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestPhysicsVsAnalyticalEngineConsistency" methodname="TestPhysicsVsAnalyticalEngineConsistency" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="1692615292" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.147813" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1100" name="TestSingleBouncePhysicsRaycastAccuracy" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestSingleBouncePhysicsRaycastAccuracy" methodname="TestSingleBouncePhysicsRaycastAccuracy" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="661259067" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.000727" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1104" name="TestUndoRedoAndLevelResetCleanliness" fullname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests.TestUndoRedoAndLevelResetCleanliness" methodname="TestUndoRedoAndLevelResetCleanliness" classname="Lumina.Tests.PlayMode.LaserIntegrationPlayModeTests" runstate="Runnable" seed="3017610" result="Passed" start-time="2026-12-18 14:03:38Z" end-time="2026-12-18 14:03:38Z" duration="0.157448" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1110" name="LevelInteractionRouteTests" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:41Z" duration="2.052777" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1124" name="ReachReferenceSolutionUsingConstrainedPointerGestures" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:40Z" duration="1.898651" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1112" name="ReachReferenceSolutionUsingConstrainedPointerGestures(1)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(1)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="765545088" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:39Z" duration="0.155830" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1113" name="ReachReferenceSolutionUsingConstrainedPointerGestures(2)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(2)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="1616340924" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:39Z" duration="0.154580" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1114" name="ReachReferenceSolutionUsingConstrainedPointerGestures(3)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(3)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="635086126" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:39Z" duration="0.156130" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1115" name="ReachReferenceSolutionUsingConstrainedPointerGestures(4)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(4)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="476167356" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:39Z" duration="0.155058" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1116" name="ReachReferenceSolutionUsingConstrainedPointerGestures(5)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(5)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="1871952212" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:39Z" duration="0.155845" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1117" name="ReachReferenceSolutionUsingConstrainedPointerGestures(6)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(6)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="1272999229" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:39Z" duration="0.155509" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1118" name="ReachReferenceSolutionUsingConstrainedPointerGestures(7)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(7)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="78168052" result="Passed" start-time="2026-12-18 14:03:39Z" end-time="2026-12-18 14:03:40Z" duration="0.158868" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1119" name="ReachReferenceSolutionUsingConstrainedPointerGestures(8)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(8)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="919887174" result="Passed" start-time="2026-12-18 14:03:40Z" end-time="2026-12-18 14:03:40Z" duration="0.160083" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1120" name="ReachReferenceSolutionUsingConstrainedPointerGestures(9)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(9)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="405831755" result="Passed" start-time="2026-12-18 14:03:40Z" end-time="2026-12-18 14:03:40Z" duration="0.159814" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1121" name="ReachReferenceSolutionUsingConstrainedPointerGestures(10)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(10)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="1983775193" result="Passed" start-time="2026-12-18 14:03:40Z" end-time="2026-12-18 14:03:40Z" duration="0.156130" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1122" name="ReachReferenceSolutionUsingConstrainedPointerGestures(11)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(11)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="592454819" result="Passed" start-time="2026-12-18 14:03:40Z" end-time="2026-12-18 14:03:40Z" duration="0.165424" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1123" name="ReachReferenceSolutionUsingConstrainedPointerGestures(12)" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReachReferenceSolutionUsingConstrainedPointerGestures(12)" methodname="ReachReferenceSolutionUsingConstrainedPointerGestures" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="1267718082" result="Passed" start-time="2026-12-18 14:03:40Z" end-time="2026-12-18 14:03:40Z" duration="0.163668" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1111" name="ReplacingLevelLoaderUnregistersItsPreviousLayout" fullname="Lumina.Tests.PlayMode.LevelInteractionRouteTests.ReplacingLevelLoaderUnregistersItsPreviousLayout" methodname="ReplacingLevelLoaderUnregistersItsPreviousLayout" classname="Lumina.Tests.PlayMode.LevelInteractionRouteTests" runstate="Runnable" seed="1874564439" result="Passed" start-time="2026-12-18 14:03:40Z" end-time="2026-12-18 14:03:41Z" duration="0.152760" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1125" name="OpticsBackendParityTests" fullname="Lumina.Tests.PlayMode.OpticsBackendParityTests" classname="Lumina.Tests.PlayMode.OpticsBackendParityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.004927" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1126" name="MirrorFrontReflectsAndBackAbsorbs" fullname="Lumina.Tests.PlayMode.OpticsBackendParityTests.MirrorFrontReflectsAndBackAbsorbs" methodname="MirrorFrontReflectsAndBackAbsorbs" classname="Lumina.Tests.PlayMode.OpticsBackendParityTests" runstate="Runnable" seed="402095150" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.001827" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1127" name="SplitterAndThickFilterTransmitOnceAndSwitchCanPassLight" fullname="Lumina.Tests.PlayMode.OpticsBackendParityTests.SplitterAndThickFilterTransmitOnceAndSwitchCanPassLight" methodname="SplitterAndThickFilterTransmitOnceAndSwitchCanPassLight" classname="Lumina.Tests.PlayMode.OpticsBackendParityTests" runstate="Runnable" seed="1980990206" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.000502" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1128" name="TriangularPrismProducesInternalReflectionAndExit" fullname="Lumina.Tests.PlayMode.OpticsBackendParityTests.TriangularPrismProducesInternalReflectionAndExit" methodname="TriangularPrismProducesInternalReflectionAndExit" classname="Lumina.Tests.PlayMode.OpticsBackendParityTests" runstate="Runnable" seed="567413058" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.000614" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1129" name="RenderingIntegrationTests" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.830985" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1130" name="BeamPoolMergesInterleavedBfsWithoutManagedAllocationsAfterWarmup" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests.BeamPoolMergesInterleavedBfsWithoutManagedAllocationsAfterWarmup" methodname="BeamPoolMergesInterleavedBfsWithoutManagedAllocationsAfterWarmup" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" seed="1893643611" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.002466" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1135" name="CameraDrawsBeamInUrp2DAndBuiltin" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests.CameraDrawsBeamInUrp2DAndBuiltin" methodname="CameraDrawsBeamInUrp2DAndBuiltin" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" seed="154681548" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.019618" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[URP | NVIDIA GeForce RTX 5080/PCIe/SSE2 | OpenGLCore | 1628 red pixels, 0 pink pixels
+Built-in | NVIDIA GeForce RTX 5080/PCIe/SSE2 | OpenGLCore | 1628 red pixels, 0 pink pixels
+]]></output>
+              </test-case>
+              <test-case id="1134" name="EveryArtKindHasACachedProceduralTexture" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests.EveryArtKindHasACachedProceduralTexture" methodname="EveryArtKindHasACachedProceduralTexture" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" seed="593483183" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.340788" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1133" name="InvalidatingTheManagerClearsItsPooledVisualsAndTheyCanBeReused" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests.InvalidatingTheManagerClearsItsPooledVisualsAndTheyCanBeReused" methodname="InvalidatingTheManagerClearsItsPooledVisualsAndTheyCanBeReused" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" seed="23262506" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.203268" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+              </test-case>
+              <test-case id="1131" name="StylerRespondsToInputSelectionHintAndCharge" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests.StylerRespondsToInputSelectionHintAndCharge" methodname="StylerRespondsToInputSelectionHintAndCharge" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" seed="1225268833" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.237071" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+              </test-case>
+              <test-case id="1132" name="TirNormalAndReceiverPulsesFollowActualEvents" fullname="Lumina.Tests.PlayMode.RenderingIntegrationTests.TirNormalAndReceiverPulsesFollowActualEvents" methodname="TirNormalAndReceiverPulsesFollowActualEvents" classname="Lumina.Tests.PlayMode.RenderingIntegrationTests" runstate="Runnable" seed="1119771337" result="Passed" start-time="2026-12-18 14:03:41Z" end-time="2026-12-18 14:03:41Z" duration="0.026592" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /home/sjtu/.config/unity3d/LuminaTeam/LuminaReflect2D/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

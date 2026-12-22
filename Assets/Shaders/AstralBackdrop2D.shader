@@ -97,12 +97,12 @@ Shader "Lumina/AstralBackdrop2D"
 
                 // 1. 深空星穹渐变底色 + 电影感边缘暗角
                 float vignette = saturate(1.0 - dot(wp * float2(0.072, 0.115), wp * float2(0.072, 0.115)));
-                float3 voidOuter = float3(0.016, 0.022, 0.052);
-                float3 voidCenter = float3(0.045, 0.068, 0.135);
+                float3 voidOuter = float3(0.0018, 0.003, 0.011);
+                float3 voidCenter = float3(0.0038, 0.010, 0.030);
                 float3 col = lerp(voidOuter, voidCenter, pow(vignette, 0.75));
 
                 // 2. 四阶 FBM 缓慢流淌星云（靛蓝 + 暮紫 + 极淡星青）
-                float2 np = wp * 0.22;
+                float2 np = wp * 0.34;
                 float n1 = fbm(np + float2(t * 0.012, -t * 0.008));
                 float n2 = fbm(np * 1.45 - float2(t * 0.010, t * 0.014) + n1 * 1.15);
                 float cloud = smoothstep(0.28, 0.85, n2);
@@ -111,22 +111,22 @@ Shader "Lumina/AstralBackdrop2D"
                 float3 nebTeal = float3(0.045, 0.165, 0.215);
                 float3 nebula = lerp(nebBlue, nebViolet, smoothstep(0.32, 0.72, n1));
                 nebula = lerp(nebula, nebTeal, smoothstep(0.55, 0.90, n2) * 0.45);
-                col += nebula * cloud * (0.52 * _NebulaIntensity) * (0.45 + 0.55 * vignette);
+                col += nebula * cloud * (0.135 * _NebulaIntensity) * (0.45 + 0.55 * vignette);
 
                 // 3. 多层程序化微烁星场（彻底告别小方格）
-                float2 starCell = floor(wp * 2.4);
-                float2 starLocal = frac(wp * 2.4) - 0.5;
+                float2 starCell = floor(wp * 3.9);
+                float2 starLocal = frac(wp * 3.9) - 0.5;
                 float seed = hash21(starCell);
-                if (seed > 0.84)
+                if (seed > 0.82)
                 {
                     float2 offset = float2(hash21(starCell + 13.7), hash21(starCell + 29.3)) - 0.5;
                     float d = length(starLocal - offset * 0.68);
                     float twinkle = 0.62 + 0.38 * sin(t * (1.8 + seed * 4.5) + seed * 62.8);
-                    float starSize = lerp(0.028, 0.070, saturate((seed - 0.84) / 0.16));
+                    float starSize = lerp(0.025, 0.074, saturate((seed - 0.84) / 0.16));
                     float star = exp(-d * d / (starSize * starSize * 0.35)) * twinkle;
                     float3 starTint = seed > 0.95 ? float3(1.0, 0.88, 0.66) :
                                       seed > 0.91 ? float3(0.62, 0.95, 1.0) : float3(0.86, 0.92, 1.0);
-                    col += starTint * star * (0.48 * _StarDensity);
+                    col += starTint * star * (0.34 * _StarDensity);
                 }
 
                 // 4. 极坐标缓慢自转香槟金天体星盘（天文台核心美学）
@@ -152,7 +152,7 @@ Shader "Lumina/AstralBackdrop2D"
 
                 float astro = saturate(ringMask + ticks1 * 0.85 + ticks2 * 0.70 + arcs + spoke);
                 float3 champagneGold = float3(0.91, 0.75, 0.46);
-                col += champagneGold * astro * _AstrolabeAlpha;
+                col += champagneGold * astro * _AstrolabeAlpha * 0.14;
 
                 // 5. 2D 实时动态多点光源（激光发射口、反射点、靶心与过载核实时照亮背景星云与星盘）
                 float3 dynLight = float3(0.0, 0.0, 0.0);
@@ -161,7 +161,7 @@ Shader "Lumina/AstralBackdrop2D"
                 {
                     if (k >= count) break;
                     float2 lp = _LightPos[k].xy;
-                    float rad = max(_LightPos[k].z, 0.25);
+                    float rad = max(_LightPos[k].z * 0.54, 0.25);
                     float inten = _LightPos[k].w;
                     float2 diff = wp - lp;
                     float distSq = dot(diff, diff);
@@ -170,8 +170,11 @@ Shader "Lumina/AstralBackdrop2D"
                     dynLight += _LightColor[k].rgb * (atten * softCut * inten);
                 }
                 // 动态光同时照亮星云纹理与星盘金属刻线！
-                col += dynLight * (0.24 + 0.42 * cloud + 0.85 * astro);
+                col += dynLight * (0.045 + 0.06 * cloud + 0.03 * astro);
 
+                #ifdef UNITY_COLORSPACE_GAMMA
+                    col = LinearToGammaSpace(col);
+                #endif
                 return half4(saturate(col) * i.color.rgb, i.color.a);
             }
             ENDCG
