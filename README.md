@@ -1,6 +1,15 @@
 # 光迹解谜 · LuminaReflect 2D
 
+![Unity 6000.3.16f1](https://img.shields.io/badge/Unity-6000.3.16f1-30343b) ![Platforms: Windows / Linux / macOS](https://img.shields.io/badge/Platforms-Windows%20%2F%20Linux%20%2F%20macOS-286da8) [![Tests: 370 / 370 Passed](https://img.shields.io/badge/Tests-370%20%2F%20370%20Passed-238636)](CHANGELOG.md) [![License: MIT](https://img.shields.io/badge/License-MIT-426782)](LICENSE)
+
 一款用 Unity 制作的二维光学解谜游戏。移动和旋转光学元件，让指定颜色的光束持续照亮接收器，直到充能完成。部分目标还要求颜色完全匹配或光束达到最低能量，规划路线时也要避开危险核。
+
+## 分支版本说明
+
+| 分支 | 版本 | 玩法与下载 |
+| --- | --- | --- |
+| `main` | v1.0.0 · 经典 2D 初版 | 12 关经典战役与 12 关星穹秘境，内置关卡编辑器，提供 Windows 独立版。 |
+| **`flagship-v2`** | **v2.0.0 · 旗舰新版** | 新增升维神殿、神笔造物、动力机关城、暗影潮汐四大模式，提供思路与幽灵提示。Windows、Linux、macOS 独立版见下表。 |
 
 **独立版下载，无需安装 Unity。** 下载对应系统的完整压缩包并解压，保留包内目录结构。
 
@@ -9,6 +18,10 @@
 | Windows x64 | [下载 Windows ZIP](Builds/LuminaReflect2D_Win64.zip?raw=true) | 双击 `LuminaReflect2D.exe` |
 | Linux x86-64 | [下载 Linux tar.gz](Builds/LuminaReflect2D_Linux64.tar.gz?raw=true) | 运行 `./LuminaReflect2D.x86_64` |
 | macOS | [下载 macOS ZIP](Builds/LuminaReflect2D_macOS.zip?raw=true) | 双击 `LuminaReflect2D.app`。首次打开如遇未公证安全提示，可右键选「打开」；确认来源后也可运行 `xattr -cr LuminaReflect2D.app` 再打开。 |
+
+![经典 2D 版主界面实机截图](Deliverables/Modes/main-menu.png)
+
+*经典主界面与游戏实机预览，截自经典 2D 版。*
 
 **首次游玩**可以从「新手训练营」开始。基础模式、星穹试炼和星穹远征合计 26 关，共同计入星系复苏。
 
@@ -234,3 +247,7 @@
 - 迁移时沿用旧秘境关卡的原编号读取历史成绩，映射至新关位。此前的经典路线收集、最短光程和最高能量原样保留。
 - 训练营保存每课的最佳星级和步数。无尽挑战保存当前挑战码、完成轮数、本次累计星数和历史最高连胜。旧存档首次读取时会为这些字段补上初始值。
 - [关卡编辑器](Assets/Scripts/04_LevelsUI/LevelEditorController.cs)兼容旧版 `CustomLevels/custom_level.json`。再次导出时会另存为 `custom_level_0002.json` 等编号文件。
+
+## 项目文档
+
+开源协议 [LICENSE](LICENSE) · 更新日志 [CHANGELOG.md](CHANGELOG.md) · 贡献指南 [CONTRIBUTING.md](CONTRIBUTING.md)
