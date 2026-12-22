@@ -23,7 +23,10 @@ namespace Lumina.Editor
             string resource = $"Levels/Level_{id:00}";
             var asset = Resources.Load<TextAsset>(resource);
             if (!asset) throw new InvalidDataException("未找到 Resources/" + resource);
-            return Parse(id, asset.text);
+            var level = Parse(id, asset.text);
+            if (id >= 4 && (level.routes == null || level.routes.Length < 2))
+                throw new InvalidDataException(resource + " 缺少多条参考光路");
+            return level;
         }
 
         /// <summary>使用 .NET 的 JSON 读取器保留字段存在性及类型；元素名称与关卡模型的公开字段一一对应。</summary>
@@ -96,6 +99,8 @@ namespace Lumina.Editor
 
             if (type == typeof(Vector2)) Require("x", "y");
             else if (type == typeof(LevelData)) Require("id", "chapter", "title", "parMoves", "emitters", "receivers");
+            else if (type == typeof(CampaignRoute)) Require("name", "clue", "via", "overrides");
+            else if (type == typeof(RoutePose)) Require("id", "position", "angleDeg");
             else if (type == typeof(EmitterData)) Require("id", "position", "direction", "color");
             else if (type == typeof(OpticData))
             {
@@ -123,6 +128,9 @@ namespace Lumina.Editor
 
         private static void CheckGeometry(LevelData level)
         {
+            if (level.routes != null)
+                foreach (var route in level.routes)
+                    foreach (var pose in route.overrides) InWorld(pose.position, $"{route.name} #{pose.id}.position");
             foreach (var emitter in level.emitters) InWorld(emitter.position, $"emitters #{emitter.id}.position");
             foreach (var optic in level.optics)
             {

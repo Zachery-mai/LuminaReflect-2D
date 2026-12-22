@@ -1,6 +1,7 @@
 // Module 4: 关卡设计、界面与集成测试 (郝欣康)
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -15,13 +16,13 @@ namespace Lumina.LevelsUI
     public static class RuntimeUIBuilder
     {
         public static readonly Color Ink = new Color32(5, 8, 18, 255);
-        public static readonly Color Surface = new Color32(11, 18, 36, 236);
-        public static readonly Color Card = new Color32(19, 30, 56, 244);
-        public static readonly Color Line = new Color32(52, 74, 112, 255);
+        public static readonly Color Surface = new Color32(9, 17, 36, 253);
+        public static readonly Color Card = new Color32(24, 39, 68, 230);
+        public static readonly Color Line = new Color32(55, 76, 111, 255);
         public static readonly Color White = new Color32(244, 247, 252, 255);
-        public static readonly Color Muted = new Color32(162, 180, 208, 255);
+        public static readonly Color Muted = new Color32(165, 187, 220, 255);
         public static readonly Color Cyan = new Color32(92, 238, 232, 255);
-        public static readonly Color Gold = new Color32(232, 192, 122, 255);
+        public static readonly Color Gold = new Color32(248, 211, 146, 255);
         public static readonly Color Violet = new Color32(167, 139, 250, 255);
         public static readonly Color Amber = new Color32(255, 200, 96, 255);
         public static readonly Color Crimson = new Color32(255, 82, 110, 255);
@@ -32,10 +33,14 @@ namespace Lumina.LevelsUI
         private static Sprite borderSprite;
         private static Sprite dotSprite;
 
-        /// <summary>优先选用清晰现代中文字体，再回退至 Unity 内置 LegacyRuntime/Arial，确保中英文与数学符号锐利。</summary>
+        /// <summary>按 Unity 跨版本顺序获取默认字体，缺少中文时补用系统安装的中文字体。</summary>
         public static Font GetDefaultFont()
         {
             if (font) return font;
+            Font fallback = BuiltinFont("LegacyRuntime.ttf");
+            if (!fallback) fallback = BuiltinFont("Arial.ttf");
+            if (!fallback) fallback = Font.CreateDynamicFontFromOSFont("Arial", 24);
+            if (SupportsChinese(fallback)) return font = fallback;
             var preferred = new[] {
                 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC",
                 "Source Han Sans SC", "WenQuanYi Micro Hei", "SimHei", "Arial Unicode MS"
@@ -53,9 +58,6 @@ namespace Lumina.LevelsUI
             }
             catch { /* 某些无头测试环境可能无 OS 字体枚举，继续回退内置字体 */ }
 
-            Font fallback = BuiltinFont("LegacyRuntime.ttf");
-            if (!fallback) fallback = BuiltinFont("Arial.ttf");
-            if (!fallback) fallback = Font.CreateDynamicFontFromOSFont("Arial", 24);
             return font = fallback;
         }
 
@@ -65,14 +67,20 @@ namespace Lumina.LevelsUI
             catch (ArgumentException) { return null; }
         }
 
-        private static bool SupportsChinese(Font candidate) =>
-            candidate && candidate.HasCharacter('光') && candidate.HasCharacter('镜');
+        /// <summary>除常用字外还检查游戏专名和角度符号，避免含少量汉字的字体被误判为完整中文字体。</summary>
+        private static bool SupportsChinese(Font candidate)
+        {
+            if (!candidate) return false;
+            foreach (char c in "光迹解谜星穹试炼远征噬镜棱徽轨闸舱°≤≥")
+                if (!candidate.HasCharacter(c)) return false;
+            return true;
+        }
 
         /// <summary>程序化生成抗锯齿 9-Slice 圆角矩形贴图，彻底消除硬直角面板感。</summary>
         public static Sprite RoundedSprite()
         {
             if (roundedSprite) return roundedSprite;
-            const int size = 64, radius = 14;
+            const int size = 64, radius = 10;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) {
                 name = "UI_RoundedRect", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
             };
@@ -102,8 +110,8 @@ namespace Lumina.LevelsUI
         public static Sprite BorderSprite()
         {
             if (borderSprite) return borderSprite;
-            const int size = 64, radius = 14;
-            const float thickness = 2.0f;
+            const int size = 64, radius = 10;
+            const float thickness = 1.18f;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) {
                 name = "UI_RoundedBorder", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
             };
@@ -262,12 +270,13 @@ namespace Lumina.LevelsUI
 
         internal static RectTransform Modal(Canvas canvas, string name, float w, float h)
         {
-            var dim = Backdrop(canvas, name, new Color(.01f, .016f, .044f, .86f));
+            var dim = Backdrop(canvas, name, new Color(.008f, .015f, .05f, .78f));
             dim.gameObject.AddComponent<ModalFocusScope>().Enter(Frame(canvas));
             var panel = GlassPanel(dim, "Dialog", 0, 0, w, h, Surface, new Color(Gold.r, Gold.g, Gold.b, 0.55f), true);
             panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.one * .5f;
             panel.anchoredPosition = Vector2.zero;
-            Box(panel, "Accent", 32, 0, 156, 4, Gold, false);
+            Box(panel, "Accent", w * .5f - 84, 0, 168, 2, Gold, false);
+            AstralGraphic.Draw(panel, "Crest", AstralGraphic.Motif.Compass, w * .5f - 20, -19, 40, 40, Gold);
             return panel;
         }
 
@@ -294,23 +303,81 @@ namespace Lumina.LevelsUI
             return label;
         }
 
-        internal static Button Clickable(RectTransform surface, UnityAction action, bool primary = false)
+        /// <summary>
+        /// 按当前字体的实际字宽为短段落分行。优先在句读处换行，避免拆开数值和单位，
+        /// 或让句号单独占一行。仅在指引内容变化时调用，保留作者手动指定的换行。
+        /// </summary>
+        internal static void SetParagraph(Text label, string value)
+        {
+            label.text = value ?? "";
+            if (string.IsNullOrEmpty(value) || value.Contains("\n")) return;
+            float width = label.rectTransform.rect.width - 4f;
+            if (width <= 0 || value.Length * label.fontSize < width) return;
+
+            var settings = label.GetGenerationSettings(label.rectTransform.rect.size);
+            settings.scaleFactor = 1;
+            settings.resizeTextForBestFit = false;
+            settings.horizontalOverflow = HorizontalWrapMode.Overflow;
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            using var layout = new TextGenerator(value.Length);
+            if (!layout.Populate(value, settings) || layout.characterCountVisible < value.Length) return;
+            var glyphs = layout.characters;
+            int n = value.Length;
+            var cost = new float[n + 1];
+            var next = new int[n];
+            const string trailing = "，。！？、：；」）”°%";
+            const string opening = "「（“";
+            const string units = "0123456789.-°%ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+            for (int i = n - 1; i >= 0; i--)
+            {
+                cost[i] = float.PositiveInfinity;
+                float used = 0;
+                for (int j = i + 1; j <= n; j++)
+                {
+                    used += glyphs[j - 1].charWidth;
+                    if (used > width) break;
+                    if (j < n && (trailing.Contains(value[j]) || opening.Contains(value[j - 1]) ||
+                        (units.Contains(value[j - 1]) && units.Contains(value[j])))) continue;
+                    // 在保持行数紧凑的前提下均衡各行长度，不让末行只剩一两个字。
+                    float space = 1f - used / width;
+                    float score = 1f + space * space + cost[j];
+                    if (j < n && "，。！？；".Contains(value[j - 1])) score -= .10f;
+                    if (score >= cost[i]) continue;
+                    cost[i] = score;
+                    next[i] = j;
+                }
+            }
+            if (next[0] == 0 || next[0] == n) return;
+            var result = new StringBuilder(n + 4);
+            for (int i = 0; i < n; i = next[i])
+            {
+                if (i > 0) result.Append('\n');
+                result.Append(value.Substring(i, next[i] - i).Trim());
+            }
+            label.text = result.ToString();
+        }
+
+        internal static Button Clickable(RectTransform surface, UnityAction action, bool primary = false, bool flat = false)
         {
             var image = surface.GetComponent<Image>();
             image.color = Color.white;
             var button = surface.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             var palette = button.colors;
-            palette.normalColor = primary ? Gold : Card;
-            palette.highlightedColor = primary ? Color.Lerp(Gold, Color.white, .26f) : new Color32(34, 52, 92, 255);
+            palette.normalColor = flat ? Color.clear : primary ? Gold : Card;
+            palette.highlightedColor = primary ? Color.Lerp(Gold, Color.white, .26f) : new Color32(46, 72, 114, 255);
             palette.selectedColor = palette.highlightedColor;
             palette.pressedColor = primary ? Color.Lerp(Gold, Ink, .20f) : new Color32(25, 39, 72, 255);
-            palette.disabledColor = new Color32(16, 24, 42, 190);
+            palette.disabledColor = flat ? Color.clear : primary ? new Color32(169, 151, 124, 255) : new Color32(16, 24, 42, 190);
             palette.fadeDuration = .08f;
             button.colors = palette;
+            image.CrossFadeColor(palette.normalColor, 0f, true, true);
             button.onClick.AddListener(action);
-            var borderColor = primary ? new Color(1f, 0.96f, 0.84f, 0.55f) : new Color(Gold.r, Gold.g, Gold.b, 0.30f);
-            AddBorder(surface, borderColor);
+            var borderColor = primary ? new Color(1f, 0.96f, 0.84f, 0.55f) : new Color(.47f, .65f, .89f, .28f);
+            if (!flat) AddBorder(surface, borderColor);
+            // 围绕按钮中心缩放，防止悬停时向右下挤入相邻的热区。
+            surface.pivot = Vector2.one * .5f;
+            surface.anchoredPosition += new Vector2(surface.sizeDelta.x, -surface.sizeDelta.y) * .5f;
             surface.gameObject.AddComponent<UIButtonPolish>();
             return button;
         }
@@ -321,6 +388,19 @@ namespace Lumina.LevelsUI
             var r = Box(parent, text, x, y, w, h, Color.white);
             var button = Clickable(r, click, primary);
             Label(r, displayCaption ?? text, 8, 0, w - 16, h, 23, primary ? Ink : White, TextAnchor.MiddleCenter, primary);
+            return button;
+        }
+
+        /// <summary>使用矢量图标的操作按钮，控件名与显示文案分离，保持键盘导航和测试入口不变。</summary>
+        internal static Button Tool(Transform parent, string name, string caption, AstralGraphic.Motif icon,
+            float x, float y, float w, float h, UnityAction click, bool flat = false, bool primary = false)
+        {
+            var r = Box(parent, name, x, y, w, h, Color.white);
+            var button = Clickable(r, click, primary, flat);
+            var tint = primary ? Ink : White;
+            float start = Mathf.Max(8, (w - 32 - caption.Length * 20) * .5f);
+            AstralGraphic.Draw(r, "Icon", icon, start, (h-28)*.5f, 28, 28, primary ? Ink : Gold);
+            Label(r, caption, start + 36, 0, w - start - 39, h, 20, tint, TextAnchor.MiddleLeft, primary);
             return button;
         }
 
@@ -357,7 +437,7 @@ namespace Lumina.LevelsUI
         private void Update()
         {
             bool active = !button || button.IsInteractable();
-            float target = !active ? 1f : pressed ? 0.975f : hovered ? 1.022f : 1f;
+            float target = !active ? 1f : pressed ? 0.975f : hovered ? 1.012f : 1f;
             if (Mathf.Approximately(current, target)) return;
             current = Mathf.MoveTowards(current, target, Time.unscaledDeltaTime * 0.25f);
             transform.localScale = new Vector3(current, current, 1f);

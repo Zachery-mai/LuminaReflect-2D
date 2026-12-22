@@ -2,13 +2,13 @@
   "id": 6,
   "title": "折射禁区",
   "chapter": "光学篇",
-  "tutorial": "蓝光经倾斜玻璃折射横移穿过狭缝；斜直瞄准会被危险核阻断，请移动并调节下方轨道镜绕行。",
-  "parMoves": 3,
+  "tutorial": "转动玻璃板，让蓝光穿过危险核上方或下方的狭缝。出射光与入射光平行，位置会发生偏移。",
+  "parMoves": 5,
   "emitters": [
     {
       "id": 1,
-      "position": {"x": -6.5, "y": 1.3},
-      "direction": {"x": 1.0, "y": 0.0},
+      "position": {"x": -6.75, "y": 0},
+      "direction": {"x": 1, "y": 0},
       "color": "Blue",
       "energy": 1
     }
@@ -18,18 +18,18 @@
       "id": 10,
       "type": "RefractiveBlock",
       "color": "White",
-      "size": {"x": 1.6, "y": 2.15},
-      "initialPos": {"x": -3.95, "y": 1.3},
-      "solutionPos": {"x": -3.95, "y": 1.3},
-      "initialAngleDeg": 35,
-      "solutionAngleDeg": 35,
-      "interactive": false,
+      "size": {"x": 2.05, "y": 3.12},
+      "initialPos": {"x": -4.42, "y": 0},
+      "solutionPos": {"x": -4.42, "y": 0},
+      "initialAngleDeg": 40,
+      "solutionAngleDeg": 50,
+      "interactive": true,
       "constraints": {
         "moveMode": "Locked",
-        "canRotate": false,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": -55,
+        "maxAngleDeg": 55
       },
       "refractiveIndex": 1.5
     },
@@ -38,57 +38,105 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 1.0994975, "y": 1.7248306},
-      "solutionPos": {"x": 1.0994975, "y": 1.7248306},
-      "initialAngleDeg": 105.0,
-      "solutionAngleDeg": 135.0,
+      "initialPos": {"x": 0.44899495, "y": 0.0},
+      "solutionPos": {"x": 0.44899495, "y": 0.78767147},
+      "initialAngleDeg": 75,
+      "solutionAngleDeg": 45,
       "interactive": true,
       "constraints": {
-        "moveMode": "Locked",
+        "moveMode": "Rail",
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "railStart": {"x": 0.44899495, "y": -1.10767147},
+        "railEnd": {"x": 0.44899495, "y": 1.10767147},
+        "useAngleLimit": true,
+        "minAngleDeg": 20,
+        "maxAngleDeg": 160
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 1.0, "y": 0.0},
-      "referenceOut": {"x": 0.0, "y": -1.0}
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": 1}
     },
     {
       "id": 12,
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 2.4005025, "y": -2.2494975},
-      "solutionPos": {"x": 1.0005025, "y": -2.2494975},
-      "initialAngleDeg": -10.0,
-      "solutionAngleDeg": -45.0,
+      "initialPos": {"x": 1.56050253, "y": 2.74949747},
+      "solutionPos": {"x": 0.30050253, "y": 2.74949747},
+      "initialAngleDeg": -100,
+      "solutionAngleDeg": -135,
       "interactive": true,
       "constraints": {
         "moveMode": "Rail",
-        "railStart": {"x": 0.0005025, "y": -2.2494975},
-        "railEnd": {"x": 2.8005025, "y": -2.2494975},
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "railStart": {"x": -0.19949747, "y": 2.74949747},
+        "railEnd": {"x": 1.98050253, "y": 2.74949747},
+        "useAngleLimit": true,
+        "minAngleDeg": -160,
+        "maxAngleDeg": -95
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 0.0, "y": -1.0},
-      "referenceOut": {"x": 1.0, "y": 0.0}
+      "referenceIn": {"x": 0, "y": 1},
+      "referenceOut": {"x": 1, "y": 0}
+    },
+    {
+      "id": 14,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -0.85949747, "y": -2.68949747},
+      "solutionPos": {"x": -0.85949747, "y": -2.68949747},
+      "initialAngleDeg": -45,
+      "solutionAngleDeg": -45,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "canRotate": false,
+        "railStart": {"x": -1.04949747, "y": -2.68949747},
+        "railEnd": {"x": 0.80050253, "y": -2.68949747}
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0, "y": -1},
+      "referenceOut": {"x": 1, "y": 0}
+    },
+    {
+      "id": 15,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 5.34949747, "y": -1.39949747},
+      "solutionPos": {"x": 5.34949747, "y": -1.39949747},
+      "initialAngleDeg": 45,
+      "solutionAngleDeg": 45,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "canRotate": false,
+        "railStart": {"x": 5.34949747, "y": -3.07949747},
+        "railEnd": {"x": 5.34949747, "y": -0.96949747}
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": 1}
     }
   ],
   "obstacles": [
     {
       "id": 40,
-      "position": {"x": -1.5, "y": -1.1273334},
-      "size": {"x": 0.32, "y": 5.3453332},
+      "position": {"x": -1.75, "y": 2.24},
+      "size": {"x": 0.36, "y": 2.37},
       "angleDeg": 0
     },
     {
       "id": 41,
-      "position": {"x": -1.5, "y": 2.8526666},
-      "size": {"x": 0.32, "y": 2.0946668},
+      "position": {"x": -1.75, "y": -2.24},
+      "size": {"x": 0.36, "y": 2.37},
+      "angleDeg": 0
+    },
+    {
+      "id": 42,
+      "position": {"x": 3.26, "y": 0.0},
+      "size": {"x": 0.39, "y": 3.74},
       "angleDeg": 0
     }
   ],
@@ -97,7 +145,14 @@
   "hazards": [
     {
       "id": 90,
-      "position": {"x": 3.2, "y": -0.15},
+      "position": {"x": -1.75, "y": 0},
+      "size": {"x": 0.94, "y": 0.94},
+      "angleDeg": 0,
+      "blocksLaser": true
+    },
+    {
+      "id": 91,
+      "position": {"x": 1.88, "y": -0.28},
       "size": {"x": 0.62, "y": 0.62},
       "angleDeg": 0,
       "blocksLaser": true
@@ -106,11 +161,56 @@
   "receivers": [
     {
       "id": 80,
-      "position": {"x": 5.6, "y": -2.2},
-      "size": {"x": 0.58, "y": 0.58},
+      "position": {"x": 5.3, "y": 2.7},
+      "size": {"x": 0.62, "y": 0.62},
       "requiredColor": "Blue",
-      "exactColor": false,
+      "exactColor": true,
       "blocksLaser": true
+    }
+  ],
+  "routes": [
+    {
+      "name": "上隙短折",
+      "clue": "让蓝光穿过上方狭缝，再用两面镜子绕过右侧隔墙。",
+      "via": [
+        12
+      ],
+      "overrides": []
+    },
+    {
+      "name": "下隙回环",
+      "clue": "让蓝光穿过下方狭缝，再沿隔墙下方对齐两面滑轨镜。",
+      "via": [
+        14,
+        15
+      ],
+      "overrides": [
+        {
+          "id": 10,
+          "position": {"x": -4.42, "y": 0},
+          "angleDeg": -50
+        },
+        {
+          "id": 11,
+          "position": {"x": 0.44899495, "y": -0.78767147},
+          "angleDeg": 135
+        },
+        {
+          "id": 12,
+          "position": {"x": 1.56050253, "y": 2.74949747},
+          "angleDeg": -100
+        },
+        {
+          "id": 14,
+          "position": {"x": 0.30050253, "y": -2.68949747},
+          "angleDeg": -45
+        },
+        {
+          "id": 15,
+          "position": {"x": 5.34949747, "y": -2.68949747},
+          "angleDeg": 45
+        }
+      ]
     }
   ]
 }

@@ -15,7 +15,7 @@ namespace Lumina.RenderingVFX
             OutgoingColor=new Color(1,.73f,.18f);
         private readonly List<TextMesh> labels=new List<TextMesh>();
         private readonly List<Rect> occupied=new List<Rect>();
-        private readonly Dictionary<int,Vector2> transmitted=new Dictionary<int,Vector2>();
+        private readonly Dictionary<int,RaySegment> transmitted=new Dictionary<int,RaySegment>();
         private LaserSimulationManager simulation;
         private OpticalInputController input;
         private InputAdapter standaloneInput;
@@ -24,6 +24,8 @@ namespace Lumina.RenderingVFX
         private Font font;
         private int used;
         public bool IsVisible { get; private set; }
+        /// <summary>可用于绘制标注和坐标轴的世界区域，由关卡或实验室设置。</summary>
+        public Rect MeasurementArea { get; set; } = Rect.MinMaxRect(-12f, -7f, 12f, 7f);
 
         private void OnEnable()
         {
@@ -58,6 +60,7 @@ namespace Lumina.RenderingVFX
         private void Clear() { if (IsVisible) Draw(null); }
         public void SetVisible(bool value)
         {
+            if (value && simulation && simulation.Challenge?.Rule == ChallengeRule.Blind) return;
             if (value==IsVisible || (value && !isActiveAndEnabled)) return;
             IsVisible=value;
             if (!value)
@@ -94,15 +97,32 @@ namespace Lumina.RenderingVFX
             float sweep=Mathf.DeltaAngle(start,VisualGeometry.Angle(direction));
             VisualGeometry.Arc(strokes.Take(color,.021f),p,radius,start,sweep,Mathf.Max(2,Mathf.CeilToInt(Mathf.Abs(sweep)/6f)));
         }
-        private void Label(Vector2 p,string text,Color color)
+        /// <summary>分离轴判定。先检查横纵轴，再比较线段法线上的投影，避免标注切断斜射光路。</summary>
+        public static bool CrossesBeam(Rect box, RayTraceResult path)
+        {
+            if (path == null) return false;
+            for (int i = 0; i < path.Segments.Count; i++)
+            {
+                var segment = path.Segments[i];
+                Vector2 a = segment.StartPoint, b = segment.EndPoint;
+                if (Mathf.Max(a.x, b.x) < box.xMin || Mathf.Min(a.x, b.x) > box.xMax ||
+                    Mathf.Max(a.y, b.y) < box.yMin || Mathf.Min(a.y, b.y) > box.yMax) continue;
+                Vector2 normal = Vector2.Perpendicular(b - a);
+                float radius = (box.width * Mathf.Abs(normal.x) + box.height * Mathf.Abs(normal.y)) * .5f;
+                if (Mathf.Abs(Vector2.Dot(normal, box.center - a)) <= radius) return true;
+            }
+            return false;
+        }
+
+        private void Label(Vector2 p,string text,Color color,RayTraceResult result)
         {
             if (used==labels.Count)
             {
                 var t=VisualGeometry.Child(root,"Measurement").gameObject.AddComponent<TextMesh>();
                 t.font=font;
                 t.fontSize=48;
-                t.characterSize=.038f;
-                t.anchor=TextAnchor.MiddleLeft;
+                t.characterSize=.043f;
+                t.anchor=TextAnchor.MiddleCenter;
                 var renderer=t.GetComponent<MeshRenderer>();
                 renderer.sharedMaterial=font.material;
                 renderer.sortingLayerName=LuminaSorting.MathOverlay;
@@ -113,22 +133,42 @@ namespace Lumina.RenderingVFX
             label.gameObject.SetActive(true);
             label.transform.position=p;
             label.text=text; label.color=color;
-            // 玻璃内外壁和短光段的标注可能邻近。按文字尺寸向两侧错开，保留角度的可读性。
+            // 优先尝试测量点附近的空行，拥挤时仍保留逐段读数，避免偏移到控制台下方。
             var size=label.GetComponent<MeshRenderer>().bounds.size;
-            float w=size.x>.01f ? size.x : text.Length*.095f;
-            float h=Mathf.Max(.19f,size.y)+.055f;
-            for (int attempt=0;attempt<=occupied.Count*2+2;attempt++)
+            float w=(size.x>.01f ? size.x : text.Length*.11f)+.12f;
+            float h=Mathf.Max(.21f,size.y)+.10f;
+            p.x=Mathf.Clamp(p.x,MeasurementArea.xMin+w*.5f,MeasurementArea.xMax-w*.5f);
+            p.y=Mathf.Clamp(p.y,MeasurementArea.yMin+h*.5f,MeasurementArea.yMax-h*.5f);
+            Rect best = new Rect(p.x-w*.5f,p.y-h*.5f,w,h);
+            int cost = int.MaxValue;
+            for (int attempt=0;attempt<30;attempt++)
             {
                 int row=(attempt+1)/2;
                 float y=p.y+(attempt%2==1 ? row : -row)*h;
-                var bounds=new Rect(p.x-.025f,y-h*.5f,w+.05f,h-.001f);
-                bool overlaps=false;
-                foreach (var prior in occupied) if (prior.Overlaps(bounds)) { overlaps=true; break; }
-                if (overlaps) continue;
-                label.transform.position=new Vector2(p.x,y);
-                occupied.Add(bounds);
-                break;
+                var bounds=new Rect(p.x-w*.5f,y-h*.5f,w,h-.001f);
+                if (bounds.yMin<MeasurementArea.yMin || bounds.yMax>MeasurementArea.yMax) continue;
+                int score=attempt;
+                foreach (var prior in occupied) if (prior.Overlaps(bounds)) score+=40;
+                if (score>=cost) continue;
+                if (CrossesBeam(bounds,result)) score+=10;
+                if (score<cost) { best=bounds; cost=score; }
+                if (cost<=attempt) break;
             }
+            label.transform.position=best.center;
+            occupied.Add(best);
+        }
+
+        /// <summary>出射光的远端可能远在画布之外，只取可见部分的中点放置能量读数。</summary>
+        private Vector2 VisibleMidpoint(RaySegment s)
+        {
+            var p=s.StartPoint;
+            var d=s.EndPoint-p;
+            float t=1f;
+            if (Mathf.Abs(d.x)>1e-6f)
+                t=Mathf.Min(t,((d.x>0 ? MeasurementArea.xMax : MeasurementArea.xMin)-p.x)/d.x);
+            if (Mathf.Abs(d.y)>1e-6f)
+                t=Mathf.Min(t,((d.y>0 ? MeasurementArea.yMax : MeasurementArea.yMin)-p.y)/d.y);
+            return p + d * (.5f * Mathf.Clamp01(t));
         }
         private static string Degrees(float angle) => angle.ToString("F1",CultureInfo.InvariantCulture)+"°";
         private void Draw(RayTraceResult result)
@@ -136,25 +176,30 @@ namespace Lumina.RenderingVFX
             strokes.Begin();
             used=0; transmitted.Clear(); occupied.Clear();
             // X/Y 参考坐标轴仅在 Tab 图形学原理视图下显示，保持常规游戏画面纯净。
-            var axisColor=new Color(.88f,.74f,.46f,.30f);
-            strokes.Segment(new Vector2(-12f,0f),new Vector2(12f,0f),axisColor,.012f);
-            strokes.Segment(new Vector2(0f,-7f),new Vector2(0f,7f),axisColor,.012f);
+            var axisColor=new Color(.88f,.74f,.46f,.19f);
+            strokes.Segment(new Vector2(MeasurementArea.xMin,0f),new Vector2(MeasurementArea.xMax,0f),axisColor,.012f);
+            strokes.Segment(new Vector2(0f,MeasurementArea.yMin),new Vector2(0f,MeasurementArea.yMax),axisColor,.012f);
             if (result!=null)
             {
+                if (simulation.Selected)
+                    occupied.Add(new Rect(simulation.Selected.Pose.Position-Vector2.one*.92f,Vector2.one*1.84f));
+                // 色散时追踪器在父段记录首个色光的折射角。弧线和标注必须使用同一条子光线。
                 foreach (var child in result.Segments)
-                    if (child.ParentSegmentId>=0) transmitted[child.ParentSegmentId]=child.Direction;
+                    if (child.ParentSegmentId>=0 && child.BranchIndex==0)
+                        transmitted[child.ParentSegmentId]=child;
                 foreach (var s in result.Segments)
                 {
-                    Vector2 mid=(s.StartPoint+s.EndPoint)*.5f;
+                    Vector2 mid=VisibleMidpoint(s);
                     Arrow(mid-s.Direction*.13f,s.Direction,.26f,IncidentColor);
-                    Label(mid+new Vector2(.05f,.15f),"#"+s.BounceIndex+"  "+Mathf.RoundToInt(100*s.Energy)+"%",Color.white);
-                    if (!s.DidHit) continue;
+                    string energy = s.Energy > 0f && s.Energy < .01f ? "<1%" : Mathf.RoundToInt(100*s.Energy)+"%";
+                    Label(mid+new Vector2(0,.29f),"#"+s.BounceIndex+"  "+energy,IncidentColor,result);
+                    if (!s.DidHit || s.HitNormal.sqrMagnitude < 1e-8f) continue;
                     Vector2 p=s.EndPoint,n=s.HitNormal.normalized;
                     Arrow(p,n,.50f,NormalColor);
                     AngleArc(p,n,-s.Direction,.28f,IncidentColor);
                     string angles="θi="+Degrees(s.IncidentAngleDeg);
                     bool reflects=s.IsTotalInternalReflection || s.HitSurfaceType==OpticalSurfaceType.PlaneMirror ||
-                        s.HitSurfaceType==OpticalSurfaceType.BeamSplitter;
+                        s.HitSurfaceType==OpticalSurfaceType.BeamSplitter || s.HitSurfaceType==OpticalSurfaceType.CurvedMirror;
                     if (reflects)
                     {
                         AngleArc(p,n,OpticalMath.Reflect(s.Direction,n),.37f,OutgoingColor);
@@ -163,11 +208,17 @@ namespace Lumina.RenderingVFX
                     }
                     else if (s.HitSurfaceType==OpticalSurfaceType.RefractiveBlock)
                     {
-                        if (transmitted.TryGetValue(s.SegmentId,out var dir))
-                            AngleArc(p,-n,dir,.37f,OutgoingColor);
-                        angles+=" | θt="+Degrees(s.RefractedAngleDeg);
+                        string channel = "";
+                        if (transmitted.TryGetValue(s.SegmentId,out var outgoing))
+                        {
+                            AngleArc(p,-n,outgoing.Direction,.37f,OutgoingColor);
+                            if (outgoing.Color != s.Color)
+                                channel = outgoing.Color == LaserColor.Red ? "(R)" :
+                                    outgoing.Color == LaserColor.Green ? "(G)" : "(B)";
+                        }
+                        angles+=" | θt"+channel+"="+Degrees(s.RefractedAngleDeg);
                     }
-                    Label(p+n*.56f+new Vector2(.04f,.16f),angles,Color.white);
+                    Label(p+n*.83f,angles,Color.white,result);
                 }
             }
             strokes.End();

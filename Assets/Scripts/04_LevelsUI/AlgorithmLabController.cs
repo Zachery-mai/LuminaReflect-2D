@@ -10,23 +10,36 @@ using UnityEngine.UI;
 
 namespace Lumina.LevelsUI
 {
-    /// <summary>可调的光学实验台。支持 6 大图形学实验、双引擎实时误差对照与一键导出 Markdown 实验报告。</summary>
+    /// <summary>光学实验台。原理实验与实战实验共用双引擎误差对照、计时和 Markdown 报告。</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(LaserSimulationManager), typeof(OpticalInputController), typeof(SceneVisualStyler))]
-    public sealed class AlgorithmLabController : MonoBehaviour
+    public sealed partial class AlgorithmLabController : MonoBehaviour
     {
-        public enum Experiment { Reflection, BounceBudget, SegmentBudget, CriticalAngle, Dispersion, GravityLens }
+        public const int ExperimentCount = 12;
+        private const int PageSize = 6;
+        public enum Experiment
+        {
+            Reflection, BounceBudget, SegmentBudget, CriticalAngle, Dispersion, GravityLens,
+            Routes, Portal, Amplifier, Pulse, Aiming, Counterattack
+        }
 
         private static readonly string[] Names = {
-            "单次反射", "双镜反射上限", "分光树段数上限", "折射与临界角", "棱镜色散", "引力透镜"
+            "单次反射", "双镜反射上限", "分光树段数上限", "折射与临界角", "棱镜色散", "引力透镜",
+            "多解光路", "虫洞折跃", "分光增能", "脉冲同步", "星点瞄准", "反击锁定"
         };
         private static readonly string[] Instructions = {
-            "改变入射角，观察镜面法线两侧的角度。",
-            "平行镜之间略微倾斜的光束逐次前进。调整反射上限，比较实际达到的深度。",
-            "两个平行分光镜不断分出透射支路。此实验关闭能量剪枝，将反射预算提高至 100，单独测量总段数上限。",
-            "空气射入玻璃后，调节光束在斜面内侧的入射角。跨过临界角时，透射光转为全内反射。",
-            "牛顿三棱镜色散：白光按 RGB 波长不同折射率（nR < nG < nB）分裂成红、绿、蓝三束独立光谱！",
-            "广义相对论类比引力透镜：调节光线瞄准距，观察 RK4 数值积分下的弧形弯曲偏折与黑洞事件视界吞噬！"
+            "改变入射角，比较入射光和反射光各自与法线的夹角。",
+            "光束在两面平行镜之间来回反射。调整反射次数上限，观察光路在何处停止。",
+            "两面平行的分光镜不断分出透射光。本实验关闭能量剪枝，将反射上限设为 100 次，单独测试光段总数上限。",
+            "光从空气射入玻璃棱镜。调节光束在棱镜斜面内侧的入射角，观察入射角大于临界角时的全反射现象。",
+            "本实验用红、绿、蓝三束光模拟白光色散。玻璃对三色光的折射率依次增大。下方角度以水平向右为 0°，逆时针为正。",
+            "调节入射光束与黑洞中心的垂直距离。\n用四阶龙格-库塔法（RK4）模拟光路弯曲，\n观察光束能否逃离引力场。",
+            "选择上方任一路线，观察红光与绿光如何汇合。比较四种解法的有效光程和接收能量。共用光段的长度只计算一次。",
+            "旋转虫洞出口，观察出射方向怎样改变。让一束青光照亮开关，另一束穿过闸门。出射角以水平向右为 0°。",
+            "改变分光前的增益，找出两路都达标的最低值。蓝光还会再增能一次。单次增能后的能量上限为 1.50，接收器允许 0.01 的误差。",
+            "同时平移上方两面镜子。反射点每右移 1 个单位，上路光程增加 2 个单位。试着把两路光程差缩小到 0.45 以内。",
+            "点击星图上的星点或上方按钮，根据入射方向和目标位置反推镜面角度。也可手动转镜，再点同一星点重新瞄准。",
+            "切换噬星者的三层装甲，观察红光从哪一侧进入核心。试着转动镜子，验证击中核心时入射方向是否也符合要求。"
         };
         private const float GlassIndex = 1.5f;
         private const float DispersionIndex = 1.54f;
@@ -37,15 +50,20 @@ namespace Lumina.LevelsUI
         private LaserSimulationManager simulation;
         private OpticalInputController input;
         private CGMathOverlayRenderer overlay;
+        private LaserBeamRenderer beamRenderer;
         private Transform apparatus, screen;
         private LaserEmitter source;
         private RayTraceSettings previousSettings;
         private TraceBackend previousBackend;
         private Func<Vector2,bool> previousPointerBlock;
         private Canvas canvas;
-        private readonly Button[] presets = new Button[6];
-        private Button physics, analytical, decrement, increment;
-        private Text instructions, parameter, measured, comparison, title;
+        private readonly Button[] presets = new Button[ExperimentCount];
+        private Button physics, analytical, decrement, increment, export, basics, applied, replay;
+        private bool showingReplay;
+        private bool IsApplied => (int)CurrentExperiment >= PageSize;
+        private int lastBasic, lastApplied = PageSize;
+        private Text instructions, parameter, measured, comparison, comparisonValues, title;
+        private const string ExportCaption = "导出实验报告  ·  Markdown";
         private bool started;
 
         public Experiment CurrentExperiment { get; private set; }
@@ -58,11 +76,14 @@ namespace Lumina.LevelsUI
             input = GetComponent<OpticalInputController>();
             OpticalBenchFraming.Attach(input);
             overlay = GetComponent<CGMathOverlayRenderer>();
+            beamRenderer = GetComponent<LaserBeamRenderer>();
+            BindBench();
             previousSettings = simulation.Settings;
             previousBackend = simulation.Backend;
             previousPointerBlock = input.PointerBlocked;
             input.PointerBlocked = IsPointerBlocked;
             input.EscapeRequested += Back;
+            input.ResetRequested += InstallExperiment;
             simulation.OnRayTraceUpdated += Measure;
             if (!canvas) BuildPanel();
             canvas.gameObject.SetActive(true);
@@ -79,10 +100,12 @@ namespace Lumina.LevelsUI
         private void OnDisable()
         {
             input.EscapeRequested -= Back;
+            input.ResetRequested -= InstallExperiment;
             if (input.PointerBlocked == IsPointerBlocked) input.PointerBlocked = previousPointerBlock;
             previousPointerBlock = null;
             simulation.OnRayTraceUpdated -= Measure;
             ClearApparatus();
+            FrameBench(false);
             simulation.Settings = previousSettings;
             simulation.Backend = previousBackend;
             simulation.MarkDirty();
@@ -99,17 +122,25 @@ namespace Lumina.LevelsUI
 
         private void Back() => GameFlowManager.Instance.OpenMainMenu();
 
-        /// <summary>实验顺序为单镜、平行双镜、双分光镜和三角棱镜。</summary>
+        /// <summary>保留原六项实验的索引，后六项按基础、试炼、远征顺序取自正式关卡。</summary>
         public void SelectPreset(int index)
         {
             if (index < 0 || index >= Names.Length) throw new ArgumentOutOfRangeException(nameof(index));
             CurrentExperiment = (Experiment)index;
+            if (IsApplied) lastApplied = index;
+            else lastBasic = index;
             switch (CurrentExperiment)
             {
                 case Experiment.BounceBudget: ParameterValue = 20; break;
                 case Experiment.SegmentBudget: ParameterValue = 64; break;
                 case Experiment.Dispersion: ParameterValue = 42; break;
                 case Experiment.GravityLens: ParameterValue = 1.4f; break;
+                case Experiment.Routes:
+                case Experiment.Aiming:
+                case Experiment.Counterattack: ParameterValue = 1; break;
+                case Experiment.Portal: ParameterValue = -90; break;
+                case Experiment.Amplifier: ParameterValue = 1.65f; break;
+                case Experiment.Pulse: ParameterValue = 3.6f; break;
                 default: ParameterValue = 45; break;
             }
             if (started && isActiveAndEnabled) InstallExperiment();
@@ -117,6 +148,7 @@ namespace Lumina.LevelsUI
 
         public void SelectBackend(TraceBackend backend)
         {
+            InvalidateMeasurement();
             simulation.Backend = backend;
             simulation.MarkDirty();
             RefreshControls();
@@ -124,6 +156,7 @@ namespace Lumina.LevelsUI
 
         private void ClearApparatus()
         {
+            InvalidateMeasurement();
             if (apparatus)
             {
                 // Destroy 在帧尾生效；立即注销旧装置，避免两个预设在同一次射线查询中共存。
@@ -131,16 +164,20 @@ namespace Lumina.LevelsUI
                 Destroy(apparatus.gameObject);
                 apparatus = null;
             }
+            ReleaseApplied();
             source = null;
             screen = null;
-            LastComparison = null;
         }
 
         private void InstallExperiment()
         {
+            bool hadExperiment = apparatus;
             ClearApparatus();
+            // 注销装置后先清空旧光路及充能波纹，避免切换样本时把上一组命中误读成新测量。
+            if (hadExperiment) simulation.ResetAllOpticsToInitial();
+            FrameBench(IsApplied);
             simulation.Settings = new RayTraceSettings();
-            apparatus = new GameObject(Names[(int)CurrentExperiment]).transform;
+            apparatus = new GameObject("实验装置 · " + Names[(int)CurrentExperiment]).transform;
             apparatus.SetParent(transform, false);
             apparatus.gameObject.SetActive(false);
 
@@ -164,11 +201,16 @@ namespace Lumina.LevelsUI
                 case Experiment.GravityLens:
                     BuildGravityLens();
                     break;
+                default:
+                    BuildApplied();
+                    break;
             }
             ApplyParameter();
             apparatus.gameObject.SetActive(true);
+            if (IsApplied) StartApplied();
             simulation.MarkDirty();
             comparison.text = "等待光路测量";
+            comparisonValues.text = string.Empty;
             measured.text = string.Empty;
             RefreshControls();
         }
@@ -228,7 +270,7 @@ namespace Lumina.LevelsUI
         {
             if (dispersive)
             {
-                // 等边三棱镜：白光从左侧斜射进入，色散分裂为红、绿、蓝三束独立出射光谱。
+                // 等边三棱镜：白光从左侧斜射进入，分别追踪红、绿、蓝三束出射光。
                 var t = Child("色散等边棱镜", new Vector2(-2.85f, -1.65f));
                 LuminaPhysicsLayers.Assign(t.gameObject, OpticalSurfaceType.RefractiveBlock);
                 t.gameObject.AddComponent<PolygonCollider2D>().points =
@@ -277,19 +319,33 @@ namespace Lumina.LevelsUI
                 case Experiment.SegmentBudget: min = 8; max = 64; step = 8; break;
                 case Experiment.Dispersion: min = 25; max = 62; step = 2; break;
                 case Experiment.GravityLens: min = .3f; max = 2.2f; step = .15f; break;
+                case Experiment.Routes: min = 1; max = 4; step = 1; break;
+                case Experiment.Portal: min = -125; max = -55; step = 5; break;
+                case Experiment.Amplifier: min = 1.05f; max = 2.65f; step = .05f; break;
+                case Experiment.Pulse: min = 3.6f; max = 5.9f; step = .1f; break;
+                case Experiment.Aiming: min = 1; max = 5; step = 1; break;
+                case Experiment.Counterattack: min = 1; max = 3; step = 1; break;
                 default: min = 30; max = 60; step = 1; break;
             }
         }
 
-        /// <summary>调整当前实验的入射角或预算，在下一次正常仿真中更新画面及双引擎测量。</summary>
+        /// <summary>调整当前实验的入射角或预算，在下一次正常仿真中更新画面及两种算法的测量结果。</summary>
         public void SetParameter(float value)
         {
             ParameterRange(out float min, out float max, out _);
             ParameterValue = Mathf.Clamp(value, min, max);
-            if (CurrentExperiment == Experiment.BounceBudget || CurrentExperiment == Experiment.SegmentBudget)
+            if (CurrentExperiment == Experiment.BounceBudget || CurrentExperiment == Experiment.SegmentBudget ||
+                CurrentExperiment == Experiment.Routes || CurrentExperiment == Experiment.Aiming ||
+                CurrentExperiment == Experiment.Counterattack)
                 ParameterValue = Mathf.Round(ParameterValue);
             if (apparatus)
             {
+                if (IsApplied)
+                {
+                    InstallExperiment();
+                    return;
+                }
+                InvalidateMeasurement();
                 ApplyParameter();
                 simulation.MarkDirty();
                 RefreshControls();
@@ -346,10 +402,15 @@ namespace Lumina.LevelsUI
 
         private void Measure(RayTraceResult result)
         {
+            // 手动转镜、开门或调整参数会产生新光路，避免继续回放旧光段。
+            if (beamRenderer && beamRenderer.IsReplaying) beamRenderer.StopReplay();
+            if (export) export.interactable = result != null;
+            if (replay) replay.interactable = beamRenderer && result != null && result.Segments.Count > 0;
             if (result == null)
             {
                 LastComparison = null;
                 if (comparison) comparison.text = string.Empty;
+                if (comparisonValues) comparisonValues.text = string.Empty;
                 if (measured) measured.text = string.Empty;
                 return;
             }
@@ -357,27 +418,26 @@ namespace Lumina.LevelsUI
             LastComparison = simulation.CompareEngines();
             var stats = result.Stats;
             var report = LastComparison;
-            comparison.text = $"最大交点偏差    {report.MaxPositionError:G4} u\n" +
-                $"最大角度偏差    {report.MaxAngleErrorDeg:G4}°\n" +
-                $"Physics2D       {report.PhysicsTimeUs:F1} µs\n" +
-                $"Analytical2D    {report.AnalyticalTimeUs:F1} µs\n" +
-                $"射线总段数        {stats.TotalSegments}\n" +
-                (report.TopologyMatches ? $"拓扑匹配           {report.ComparedHitCount} 个命中" :
-                 $"未配对段           物理 {report.UnmatchedPhysicsSegments} / 解析 {report.UnmatchedAnalyticalSegments}");
+            comparison.text = "最大交点偏差\n最大角度偏差\nPhysics2D 耗时\nAnalytical2D 耗时\n光段总数\n" +
+                (report.TopologyMatches ? "匹配交点数" : "未匹配光段数");
+            comparisonValues.text = $"{report.MaxPositionError:G4} u\n{report.MaxAngleErrorDeg:G4}°\n" +
+                $"{report.PhysicsTimeUs:F1} µs\n{report.AnalyticalTimeUs:F1} µs\n{stats.TotalSegments}\n" +
+                (report.TopologyMatches ? $"{report.ComparedHitCount} 个" :
+                 $"物理 {report.UnmatchedPhysicsSegments} / 解析 {report.UnmatchedAnalyticalSegments}");
             switch (CurrentExperiment)
             {
                 case Experiment.Reflection:
                     var first = result.Segments.Count > 0 ? result.Segments[0] : default;
                     measured.text = first.DidHit && first.HitSurfaceType == OpticalSurfaceType.PlaneMirror ?
-                        $"入射 {first.IncidentAngleDeg:F1}°   /   反射 {first.ReflectedAngleDeg:F1}°" : "光束未命中镜面";
+                        $"入射角 {first.IncidentAngleDeg:F1}°   /   反射角 {first.ReflectedAngleDeg:F1}°" : "光束未命中镜面";
                     break;
                 case Experiment.BounceBudget:
-                    measured.text = $"最大反射深度  {stats.MaxBounceDepth}\n" +
-                        (stats.BounceLimitReached ? "已触发单路反射上限" : "光路已结束");
+                    measured.text = $"最多反射 {stats.MaxBounceDepth} 次\n" +
+                        (stats.BounceLimitReached ? "已达单条光路的反射次数上限" : "光路已结束");
                     break;
                 case Experiment.SegmentBudget:
                     measured.text = $"已生成 {stats.TotalSegments} 段\n" +
-                        (stats.SegmentLimitReached ? "已触发全图段数上限" : "光路已结束");
+                        (stats.SegmentLimitReached ? "已达光段总数上限" : "光路已结束");
                     break;
                 case Experiment.CriticalAngle:
                     measured.text = "光束未命中棱镜斜面";
@@ -385,8 +445,8 @@ namespace Lumina.LevelsUI
                     {
                         if (!segment.IsInternalRefraction || !segment.DidHit) continue;
                         float critical = Mathf.Asin(1f / GlassIndex) * Mathf.Rad2Deg;
-                        measured.text = $"斜面入射 {segment.IncidentAngleDeg:F1}°   /   临界 {critical:F2}°\n" +
-                            (segment.IsTotalInternalReflection ? "斜面发生全内反射" : $"斜面折射出射 {segment.RefractedAngleDeg:F1}°");
+                        measured.text = $"入射角 {segment.IncidentAngleDeg:F1}°   /   临界角 {critical:F2}°\n" +
+                            (segment.IsTotalInternalReflection ? "斜面发生全内反射" : $"斜面处的折射角为 {segment.RefractedAngleDeg:F1}°");
                         break;
                     }
                     break;
@@ -400,25 +460,28 @@ namespace Lumina.LevelsUI
                         else if (s.Color == LaserColor.Green) greenDeg = a;
                         else if (s.Color == LaserColor.Blue) blueDeg = a;
                     }
-                    if (redDeg.HasValue && blueDeg.HasValue)
+                    if (redDeg.HasValue && greenDeg.HasValue && blueDeg.HasValue)
                     {
                         float spread = Mathf.Abs(Mathf.DeltaAngle(redDeg.Value, blueDeg.Value));
-                        measured.text = $"R {redDeg.Value:F1}°  |  G {(greenDeg ?? 0f):F1}°  |  B {blueDeg.Value:F1}°\n总色散角 Δθ = {spread:F2}°";
+                        measured.text = $"R {redDeg.Value:F1}°  |  G {greenDeg.Value:F1}°  |  B {blueDeg.Value:F1}°\n红蓝出射光夹角 Δθ = {spread:F2}°";
                     }
-                    else measured.text = "调节入射角观察三原色色散光谱";
+                    else measured.text = "未检测到全部三色出射光，请调整入射角。";
                     break;
                 case Experiment.GravityLens:
                     if (result.Segments.Count > 0)
                     {
                         var last = result.Segments[result.Segments.Count - 1];
                         if (last.DidHit && last.HitSurfaceType == OpticalSurfaceType.GravityWell)
-                            measured.text = "⚠ 光束落入黑洞事件视界被吞噬！\n增大瞄准距可形成引力弹弓弧线";
+                            measured.text = "光束已被黑洞捕获。\n试着增大入射光束的偏移量。";
                         else
                         {
                             float bend = Vector2.Angle(Vector2.right, last.Direction);
-                            measured.text = $"RK4 引力弯曲总偏折角 Δθ = {bend:F2}°\n采样弧段数 {result.Segments.Count}";
+                            measured.text = $"入射与出射方向夹角 Δθ = {bend:F2}°\n光段总数 {result.Segments.Count}";
                         }
                     }
+                    break;
+                default:
+                    measured.text = MeasureApplied(result);
                     break;
             }
         }
@@ -427,75 +490,146 @@ namespace Lumina.LevelsUI
         {
             canvas = RuntimeUIBuilder.CreateCanvas(transform, "图形学实验室");
             var frame = RuntimeUIBuilder.Frame(canvas);
-            var header = RuntimeUIBuilder.GlassPanel(frame, "实验名称", 42, 36, 570, 84, RuntimeUIBuilder.Surface, new Color(RuntimeUIBuilder.Gold.r, RuntimeUIBuilder.Gold.g, RuntimeUIBuilder.Gold.b, 0.42f), false);
-            RuntimeUIBuilder.Box(header, "Accent", 0, 14, 5, 56, RuntimeUIBuilder.Gold, false);
-            title = RuntimeUIBuilder.Label(header, string.Empty, 24, 8, 525, 68, 32, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true, true);
-            var panel = RuntimeUIBuilder.GlassPanel(frame, "实验控制台", 1342, 24, 548, 1032, RuntimeUIBuilder.Surface, new Color(RuntimeUIBuilder.Gold.r, RuntimeUIBuilder.Gold.g, RuntimeUIBuilder.Gold.b, 0.42f));
-            RuntimeUIBuilder.Label(panel, "✦ 算法实验室", 28, 16, 480, 50, 34, RuntimeUIBuilder.Gold, TextAnchor.MiddleLeft, true, true);
+            var header = RuntimeUIBuilder.GlassPanel(frame, "实验名称", 24, 24, 460, 80, blocks: false);
+            AstralGraphic.Draw(header, "Emblem", AstralGraphic.Motif.Compass, 24, 18, 44, 44, RuntimeUIBuilder.Gold);
+            title = RuntimeUIBuilder.Label(header, string.Empty, 90, 0, 356, 80, 32, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            BuildAppliedControls(frame, header);
+            var panel = RuntimeUIBuilder.GlassPanel(frame, "实验控制台", 1348, 24, 548, 1032);
+            AstralGraphic.Draw(panel, "Lab icon", AstralGraphic.Motif.Lab, 28, 21, 36, 36, RuntimeUIBuilder.Gold);
+            RuntimeUIBuilder.Label(panel, "算法实验室", 76, 12, 164, 52, 29, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            basics = RuntimeUIBuilder.ActionButton(panel, "原理实验", 246, 16, 132, 44, () => SelectPreset(lastBasic));
+            applied = RuntimeUIBuilder.ActionButton(panel, "实战实验", 388, 16, 132, 44, () => SelectPreset(lastApplied));
             for (int i = 0; i < Names.Length; i++)
             {
                 int index = i;
                 presets[i] = RuntimeUIBuilder.ActionButton(panel, Names[i],
                     28 + (i % 2) * 250,
-                    78 + (i / 2) * 52,
+                    78 + (i % PageSize / 2) * 52,
                     240, 44, () => SelectPreset(index));
             }
             instructions = RuntimeUIBuilder.Label(panel, string.Empty, 28, 238, 492, 92, 20, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
+            instructions.resizeTextForBestFit = true;
+            instructions.resizeTextMinSize = 17;
+            instructions.resizeTextMaxSize = 20;
             RuntimeUIBuilder.Box(panel, "参数分隔", 28, 338, 492, 2, RuntimeUIBuilder.Line, false);
             parameter = RuntimeUIBuilder.Label(panel, string.Empty, 28, 352, 339, 52, 25, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
             decrement = RuntimeUIBuilder.ActionButton(panel, "−", 372, 353, 66, 48, () => Step(-1));
             increment = RuntimeUIBuilder.ActionButton(panel, "+", 452, 353, 66, 48, () => Step(1));
             measured = RuntimeUIBuilder.Label(panel, string.Empty, 28, 416, 492, 74, 23, RuntimeUIBuilder.Cyan, TextAnchor.UpperLeft);
-            RuntimeUIBuilder.Label(panel, "追踪后端", 28, 504, 492, 40, 24, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            measured.resizeTextForBestFit = true;
+            measured.resizeTextMinSize = 18;
+            measured.resizeTextMaxSize = 23;
+            RuntimeUIBuilder.Label(panel, "光线追踪算法", 28, 504, 492, 40, 24, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
             physics = RuntimeUIBuilder.ActionButton(panel, "Physics2D", 28, 554, 240, 52, () => SelectBackend(TraceBackend.Physics2D));
             analytical = RuntimeUIBuilder.ActionButton(panel, "Analytical2D", 278, 554, 240, 52, () => SelectBackend(TraceBackend.Analytical2D));
-            RuntimeUIBuilder.Label(panel, "双引擎测量", 28, 630, 492, 42, 24, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
-            comparison = RuntimeUIBuilder.Label(panel, string.Empty, 28, 682, 492, 198, 22, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
-            RuntimeUIBuilder.ActionButton(panel, "导出实验数据", 28, 886, 490, 48, ExportReport, false, "✦ 导出实验测量报告 (Markdown)");
-            RuntimeUIBuilder.ActionButton(panel, "角度标注  Tab", 28, 946, 240, 56, () => overlay.Toggle());
-            RuntimeUIBuilder.ActionButton(panel, "返回主菜单", 278, 946, 240, 56, Back);
+            RuntimeUIBuilder.Label(panel, "两种算法的测量结果", 28, 630, 492, 42, 24, RuntimeUIBuilder.White, TextAnchor.MiddleLeft, true);
+            comparison = RuntimeUIBuilder.Label(panel, string.Empty, 28, 682, 212, 198, 21, RuntimeUIBuilder.Muted, TextAnchor.UpperLeft);
+            comparisonValues = RuntimeUIBuilder.Label(panel, string.Empty, 244, 682, 274, 198, 21, RuntimeUIBuilder.White, TextAnchor.UpperRight);
+            export = RuntimeUIBuilder.ActionButton(panel, "导出实验数据", 28, 886, 490, 48, ExportReport, false, ExportCaption);
+            export.GetComponentInChildren<Text>().fontSize = 20;
+            var angles = RuntimeUIBuilder.ActionButton(panel, "角度标注  Tab", 28, 946, 172, 56, () => overlay.Toggle());
+            angles.GetComponentInChildren<Text>().fontSize = 21;
+            replay = RuntimeUIBuilder.ActionButton(panel, "光路回放", 210, 946, 142, 56, ToggleReplay);
+            RuntimeUIBuilder.ActionButton(panel, "返回主菜单", 362, 946, 156, 56, Back);
         }
 
-        private void ExportReport()
+        private void InvalidateMeasurement()
         {
+            if (beamRenderer && beamRenderer.IsReplaying) beamRenderer.StopReplay();
+            if (export) export.interactable = false;
+            if (replay) replay.interactable = false;
+            LastComparison = null;
+        }
+
+        private void ToggleReplay()
+        {
+            if (!beamRenderer) return;
+            if (beamRenderer.IsReplaying) beamRenderer.StopReplay();
+            else beamRenderer.PlayReplay(3f);
+            RefreshReplayButton();
+        }
+
+        private void Update() => RefreshReplayButton();
+
+        private void RefreshReplayButton()
+        {
+            bool playing = beamRenderer && beamRenderer.IsReplaying;
+            if (playing == showingReplay) return;
+            showingReplay = playing;
+            RuntimeUIBuilder.ReplaceCaption(replay, playing ? "停止回放" : "光路回放");
+            SetHighlight(replay, playing);
+        }
+
+        /// <summary>从当前追踪结果生成可复核的 Markdown 快照。父段标识保留分光分支和虫洞前后的对应关系。</summary>
+        public string BuildReport()
+        {
+            if (LastComparison == null || simulation.LastResult == null) return string.Empty;
             var sb = new StringBuilder();
             sb.AppendLine("# LuminaReflect 2D 计算机图形学算法实验报告");
             sb.AppendLine();
             sb.AppendLine($"- 生成时间：{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-            sb.AppendLine($"- 当前实验：{Names[(int)CurrentExperiment]}（参数 = {ParameterValue:F2}）");
-            sb.AppendLine($"- 实测结论：{measured.text.Replace("\n", " / ")}");
-            if (LastComparison != null)
+            sb.AppendLine($"- 当前实验：{Names[(int)CurrentExperiment]}（{parameter.text.Trim()}）");
+            if (IsApplied) sb.AppendLine($"- 关卡来源：{origin.text}");
+            sb.AppendLine($"- 光路引擎：{simulation.Backend}");
+            sb.AppendLine($"- 测量结果：{measured.text.Replace("\n", " / ")}");
+            sb.AppendLine($"- 匹配交点数：{LastComparison.ComparedHitCount}");
+            sb.AppendLine($"- 光段拓扑：{(LastComparison.TopologyMatches ? "一致" : "不一致")}");
+            sb.AppendLine($"- 最大交点偏差：`{LastComparison.MaxPositionError:G4} u`");
+            sb.AppendLine($"- 最大角度偏差：`{LastComparison.MaxAngleErrorDeg:G4}°`");
+            sb.AppendLine($"- Physics2D 耗时：`{LastComparison.PhysicsTimeUs:F1} µs`");
+            sb.AppendLine($"- Analytical2D 耗时：`{LastComparison.AnalyticalTimeUs:F1} µs`");
+            sb.AppendLine();
+            sb.AppendLine("## 光段明细");
+            sb.AppendLine();
+            sb.AppendLine("| 光段 | 父段 | 起点 (u) | 终点 (u) | 光色 | 能量 | 命中表面 |");
+            sb.AppendLine("|---:|---:|:---|:---|:---|---:|:---|");
+            foreach (var ray in simulation.LastResult.Segments)
             {
-                sb.AppendLine($"- 最大交点偏差：`{LastComparison.MaxPositionError:G4} u`");
-                sb.AppendLine($"- 最大角度偏差：`{LastComparison.MaxAngleErrorDeg:G4}°`");
-                sb.AppendLine($"- Physics2D 耗时：`{LastComparison.PhysicsTimeUs:F1} µs`");
-                sb.AppendLine($"- Analytical2D 耗时：`{LastComparison.AnalyticalTimeUs:F1} µs`");
+                string parent = ray.ParentSegmentId < 0 ? "光源" : ray.ParentSegmentId.ToString();
+                string hit = ray.DidHit ? $"{ray.HitSurfaceType} #{ray.HitSurfaceId}" : "未命中";
+                sb.AppendLine($"| {ray.SegmentId} | {parent} | {ray.StartPoint:F4} | {ray.EndPoint:F4} | " +
+                    $"{ray.Color} | {ray.Energy:G5} | {hit} |");
             }
+            return sb.ToString();
+        }
+
+        private void ExportReport()
+        {
+            string report = BuildReport();
+            if (string.IsNullOrEmpty(report)) return;
             string dir = Path.Combine(Application.persistentDataPath, "Reports");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, "AlgorithmLab_Report.md");
-            File.WriteAllText(file, sb.ToString(), Encoding.UTF8);
-            comparison.text += "\n✓ 已导出至 Reports/AlgorithmLab_Report.md";
+            File.WriteAllText(file, report, Encoding.UTF8);
+            RuntimeUIBuilder.ReplaceCaption(export, "已导出至 Reports/AlgorithmLab_Report.md");
         }
 
         private void RefreshControls()
         {
+            RuntimeUIBuilder.ReplaceCaption(export, ExportCaption);
             title.text = Names[(int)CurrentExperiment];
-            instructions.text = Instructions[(int)CurrentExperiment];
+            RuntimeUIBuilder.SetParagraph(instructions, Instructions[(int)CurrentExperiment]);
             switch (CurrentExperiment)
             {
                 case Experiment.Reflection: parameter.text = $"镜面入射角   {ParameterValue:F0}°"; break;
-                case Experiment.BounceBudget: parameter.text = $"反射上限   {ParameterValue:F0}"; break;
-                case Experiment.SegmentBudget: parameter.text = $"总段数上限   {ParameterValue:F0}"; break;
+                case Experiment.BounceBudget: parameter.text = $"反射上限   {ParameterValue:F0} 次"; break;
+                case Experiment.SegmentBudget: parameter.text = $"光段总数上限   {ParameterValue:F0}"; break;
                 case Experiment.Dispersion: parameter.text = $"白光入射角   {ParameterValue:F0}°"; break;
-                case Experiment.GravityLens: parameter.text = $"引力瞄准距   {ParameterValue:F2} u"; break;
-                default: parameter.text = $"斜面入射角   {ParameterValue:F1}°"; break;
+                case Experiment.GravityLens: parameter.text = $"入射光束偏移量   {ParameterValue:F2} u"; break;
+                case Experiment.CriticalAngle: parameter.text = $"斜面入射角   {ParameterValue:F1}°"; break;
+                default: RefreshApplied(); break;
             }
             ParameterRange(out float min, out float max, out _);
             decrement.interactable = ParameterValue > min;
             increment.interactable = ParameterValue < max;
+            SetHighlight(basics, !IsApplied);
+            SetHighlight(applied, IsApplied);
             for (int i = 0; i < presets.Length; i++)
-                SetHighlight(presets[i], i == (int)CurrentExperiment);
+            {
+                bool shown = (i >= PageSize) == IsApplied;
+                presets[i].gameObject.SetActive(shown);
+                if (shown) SetHighlight(presets[i], i == (int)CurrentExperiment);
+            }
             SetHighlight(physics, simulation.Backend == TraceBackend.Physics2D);
             SetHighlight(analytical, simulation.Backend == TraceBackend.Analytical2D);
         }

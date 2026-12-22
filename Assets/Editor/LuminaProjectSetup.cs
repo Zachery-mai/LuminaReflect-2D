@@ -121,13 +121,32 @@ namespace Lumina.Editor
             {
                 var shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath);
                 if (!shader) throw new InvalidOperationException("未导入 " + shaderPath);
-                bool retained = false;
-                for (int i = 0; i < included.arraySize; i++)
-                    retained |= included.GetArrayElementAtIndex(i).objectReferenceValue == shader;
-                if (!retained) included.GetArrayElementAtIndex(included.arraySize++).objectReferenceValue = shader;
+                RetainShader(included, shader);
             }
+            RetainRuntimeShaders(included);
             graphics.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssetIfDirty(graphics.targetObject);
+        }
+
+        /// <summary>构建场景和独立包时共用同一保留列表。按资产路径排序，以便重复构建得到稳定顺序。</summary>
+        internal static void RetainRuntimeShaders(SerializedProperty included)
+        {
+            var guids = AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Shaders" });
+            var paths = Array.ConvertAll(guids, guid => AssetDatabase.GUIDToAssetPath(guid));
+            Array.Sort(paths, StringComparer.Ordinal);
+            foreach (var path in paths)
+                if (path.EndsWith(".shader", StringComparison.OrdinalIgnoreCase))
+                    RetainShader(included, AssetDatabase.LoadAssetAtPath<Shader>(path));
+            RetainShader(included, Shader.Find("Sprites/Default"));
+            RetainShader(included, Shader.Find("UI/Default"));
+        }
+
+        internal static void RetainShader(SerializedProperty included, Shader shader)
+        {
+            if (!shader) return;
+            for (int i = 0; i < included.arraySize; i++)
+                if (included.GetArrayElementAtIndex(i).objectReferenceValue == shader) return;
+            included.GetArrayElementAtIndex(included.arraySize++).objectReferenceValue = shader;
         }
 
         private static int SortingIndex(SerializedProperty layers,string name)

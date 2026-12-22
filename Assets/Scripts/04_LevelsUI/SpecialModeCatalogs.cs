@@ -7,12 +7,12 @@ using UnityEngine;
 namespace Lumina.LevelsUI
 {
     /// <summary>游戏运行模式枚举（复用 Gameplay 场景，保持 3 场景 BuildSettings 契约稳定）。</summary>
-    public enum PlayModeKind { Campaign, Tutorial, Astral, Endless, Editor }
+    public enum PlayModeKind { Campaign, Tutorial, Voyage, Endless, Editor, Trial, Sanctuary3D, FluidCraft, KineticCity, ShadowTide }
 
-    /// <summary>独立新手训练营（3 关交互教学，彻底与基础 12 关分离）。</summary>
-    public static class TutorialAcademyCatalog
+    /// <summary>九课训练营。练习独立结算，不影响 26 个正式关位。</summary>
+    public static partial class TutorialAcademyCatalog
     {
-        public const int Count = 3;
+        public const int Count = 9;
 
         public static LevelData Read(int index)
         {
@@ -20,13 +20,18 @@ namespace Lumina.LevelsUI
             {
                 case 1: return BuildT01();
                 case 2: return BuildT02();
-                default: return BuildT03();
+                case 3: return BuildT03();
+                case 4: return Fork();
+                case 5: return PortalLesson();
+                case 6: return Supplies();
+                case 7: return HiddenBeam();
+                default: return FieldTraining(Mathf.Clamp(index,8,Count));
             }
         }
 
         private static LevelData BuildT01() => new LevelData {
             id = 101, parMoves = 1, chapter = "新手训练营", title = "T01 · 反射启蒙",
-            tutorial = "点击选中中央平面镜并旋转角度，将红色激光反射至上方红靶。",
+            tutorial = "选中中央的平面镜，转动镜面，让红光照亮上方的接收器。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-5.4f, 0f), direction = Vector2.right, color = "Red", energy = 1f }
             },
@@ -49,8 +54,8 @@ namespace Lumina.LevelsUI
         };
 
         private static LevelData BuildT02() => new LevelData {
-            id = 102, parMoves = 1, chapter = "新手训练营", title = "T02 · 轨移与纯色",
-            tutorial = "下方星靶仅接受纯红光。沿轨道拖入红色滤片，滤除白光中的其他色光。",
+            id = 102, parMoves = 1, chapter = "新手训练营", title = "T02 · 轨道与滤色",
+            tutorial = "下方的接收器只接受纯红光。沿轨道把红色滤色片拖入白光的路径。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-5.8f, 1.8f), direction = Vector2.right, color = "White", energy = 1f }
             },
@@ -82,7 +87,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildT03() => new LevelData {
             id = 103, parMoves = 2, chapter = "新手训练营", title = "T03 · 分光、闸门与避险",
-            tutorial = "先旋转左上镜面点亮开关开启闸门，再调准右下镜面绕过危险核击靶。",
+            tutorial = "用左上方的镜子照亮开关。再转动右下方的镜子，让青光避开危险核，穿过闸门。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.1f, -1.4f), direction = Vector2.right, color = "Cyan", energy = 1f }
             },
@@ -125,7 +130,7 @@ namespace Lumina.LevelsUI
         };
     }
 
-    /// <summary>星穹秘境模式（12 关高难进阶：时空折跃、曲面光谱、暗域增能、星穹宗师；全部经解析与 RK4 数学验证）。</summary>
+    /// <summary>基础模式的十二套秘境布局。保留原始编号以兼容旧档，显示顺序由 CampaignLayout 映射。</summary>
     public static class AstralModeCatalog
     {
         public const int Count = 12;
@@ -160,7 +165,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA01Portal() => new LevelData {
             id = 201, parMoves = 4, chapter = "时空折跃", title = "A01 · 虫洞折跃",
-            tutorial = "借虫洞 #1 越过黑曜巨墙，再以分光镜同步开启闸门并引导青光命中纯青靶。",
+            tutorial = "青光穿过虫洞后，分成两束。一束持续照亮光学开关，另一束穿过闸门照亮接收器。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.3f, -2.0f), direction = Vector2.right, color = "Cyan", energy = 1f }
             },
@@ -216,7 +221,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA02GravityLens() => new LevelData {
             id = 202, parMoves = 4, chapter = "时空折跃", title = "A02 · 视界引力",
-            tutorial = "沿轨道滑移左上镜，借黑洞引力弯折绕过黑曜墙，经右镜与青滤片击中纯青靶。",
+            tutorial = "沿轨道移动左上方的镜子，利用黑洞引力让白光绕过隔墙。再用右侧的镜子把光反射到青色滤色片上。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.6f, -2.5f), direction = Vector2.right, color = "White", energy = 1f }
             },
@@ -268,8 +273,8 @@ namespace Lumina.LevelsUI
         };
 
         private static LevelData BuildA03TwinPortals() => new LevelData {
-            id = 203, parMoves = 6, chapter = "时空折跃", title = "A03 · 双虫洞迷阵",
-            tutorial = "滤出纯红光跃入中室，分光开闸后借虫洞 #2 穿墙进入右室命中纯红靶。",
+            id = 203, parMoves = 7, chapter = "时空折跃", title = "A03 · 双虫洞迷阵",
+            tutorial = "滤出红光，让它经第一对虫洞进入中央区域。用分光镜分出一路开闸，另一路经第二对虫洞到达右侧。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.3f, -2.2f), direction = Vector2.right, color = "White", energy = 1f }
             },
@@ -350,7 +355,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA04CurvedMirror() => new LevelData {
             id = 204, parMoves = 4, chapter = "曲面光谱", title = "A04 · 曲镜双脉",
-            tutorial = "上下滑移右侧凹面镜改变反射曲率，穿缝触发开关并同步点亮黄、红双靶。",
+            tutorial = "上下移动右侧的曲面镜，让黄光穿过狭缝，照亮光学开关和黄色接收器。另一路滤出红光穿过闸门。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.3f, 1.4f), direction = Vector2.right, color = "Yellow", energy = 1f }
             },
@@ -402,7 +407,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA05PrismDispersion() => new LevelData {
             id = 205, parMoves = 4, chapter = "曲面光谱", title = "A05 · 牛顿光谱",
-            tutorial = "白光经色散棱镜分为红、绿、蓝三束，调节三面镜绕开危险核击中对应纯色靶。",
+            tutorial = "棱镜将白光分成红、绿、蓝三束。转动三面镜子，让各束光避开危险核，照亮同色接收器。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.3f, .85f), direction = Dir12Deg, color = "White", energy = 1f }
             },
@@ -449,7 +454,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA06SpectrumRecombine() => new LevelData {
             id = 206, parMoves = 6, chapter = "曲面光谱", title = "A06 · 光谱重聚",
-            tutorial = "绿光开闸并击中纯绿靶，将色散分流的红、蓝双光重聚于纯洋红靶(红+蓝)。",
+            tutorial = "用绿光打开闸门并照亮绿色接收器。让红光和蓝光在另一个接收器处合成品红光。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.6f, .85f), direction = Dir12Deg, color = "White", energy = 1f }
             },
@@ -512,7 +517,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA07BinaryGravityCanyon() => new LevelData {
             id = 207, parMoves = 4, chapter = "暗域增能", title = "A07 · 双星引力峡谷",
-            tutorial = "滑移左上镜令青光在双黑洞间划出 S 型弹道，穿过峡谷与增能晶体击中高能靶。",
+            tutorial = "移动左上方的镜子，让青光在两个黑洞间沿 S 形光路穿过峡谷。用放大晶体增强光束，再照亮接收器。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.7f, -2.3f), direction = Vector2.right, color = "Cyan", energy = 1f }
             },
@@ -573,7 +578,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA08AmplifierTopology() => new LevelData {
             id = 208, parMoves = 5, chapter = "暗域增能", title = "A08 · 增能拓扑",
-            tutorial = "合理规划背包中两枚放大晶体在分光前后的摆放顺序，同时满足双靶高能要求。",
+            tutorial = "从背包投放平面镜和两枚放大晶体。试试把晶体放在分光镜前后，满足红、蓝两个接收器的能量要求。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.4f, 0f), direction = Vector2.right, color = "White", energy = 1f }
             },
@@ -610,7 +615,7 @@ namespace Lumina.LevelsUI
                 },
                 new OpticData {
                     id = 15, type = "EnergyAmplifier", color = "White", interactive = true, fromInventory = true, size = new Vector2(.74f, .74f),
-                    initialPos = new Vector2(1.2f, -2.1f), solutionPos = new Vector2(3.5f, 2.3f),
+                    initialPos = new Vector2(3.02f, 3.26f), solutionPos = new Vector2(3.5f, 2.3f),
                     initialAngleDeg = 0f, solutionAngleDeg = 0f, amplificationFactor = 1.65f,
                     constraints = FullBench(false)
                 }
@@ -631,7 +636,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA09GravityDispersion() => new LevelData {
             id = 209, parMoves = 5, chapter = "暗域增能", title = "A09 · 引力色散",
-            tutorial = "拖动中央黑洞核心将红光上折击中纯红靶，再调准绿光开闸并引导蓝光穿门。",
+            tutorial = "拖动黑洞，让红光弯向右上方的接收器。用绿光打开闸门，让蓝光穿过闸门。三束光都要照亮同色接收器。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.6f, .75f), direction = Dir12Deg, color = "White", energy = 1f }
             },
@@ -689,7 +694,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA10PortalDualLock() => new LevelData {
             id = 210, parMoves = 9, chapter = "星穹宗师", title = "A10 · 虫洞双锁密室",
-            tutorial = "红、绿光各自点亮同色开关开启双锁闸门，经虫洞与增能晶体汇合于纯黄高能靶。",
+            tutorial = "用红光和绿光分别照亮同色开关。让红光穿过虫洞，用放大晶体增强绿光，再让两束光在接收器处合成黄光。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.4f, 2.2f), direction = Vector2.right, color = "Red", energy = 1f },
                 new EmitterData { id = 2, position = new Vector2(-6.4f, -.5f), direction = Vector2.right, color = "Green", energy = 1f }
@@ -776,8 +781,8 @@ namespace Lumina.LevelsUI
         };
 
         private static LevelData BuildA11DarkWorkshop() => new LevelData {
-            id = 211, parMoves = 6, chapter = "星穹宗师", title = "A11 · 暗域星穹工坊",
-            tutorial = "从下方星穹背包投放元件，联动黑洞与虫洞绕过三枚危险核，点亮双纯色高能靶。",
+            id = 211, parMoves = 7, chapter = "星穹宗师", title = "A11 · 暗域星穹工坊",
+            tutorial = "从背包投放元件，利用黑洞引力和虫洞避开三枚危险核。让青色和红色接收器同时获得足够的能量。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.5f, 1.9f), direction = Vector2.right, color = "White", energy = 1f }
             },
@@ -815,25 +820,25 @@ namespace Lumina.LevelsUI
                 // 4 件星穹背包元件：初始投放点远离解，鼓励玩家自主规划
                 new OpticData {
                     id = 13, type = "EnergyAmplifier", color = "White", interactive = true, fromInventory = true, size = new Vector2(.72f, .72f),
-                    initialPos = new Vector2(-5.5f, -2.6f), solutionPos = new Vector2(-4.6f, 1.9f),
+                    initialPos = new Vector2(-5.58f, .27f), solutionPos = new Vector2(-4.6f, 1.9f),
                     initialAngleDeg = 0f, solutionAngleDeg = 0f, amplificationFactor = 1.65f,
                     constraints = FullBench(false)
                 },
                 new OpticData {
                     id = 14, type = "BeamSplitter", color = "White", interactive = true, fromInventory = true, size = new Vector2(1.25f, .12f),
-                    initialPos = new Vector2(-4.1f, -2.6f), solutionPos = new Vector2(-2.75f, 1.95f),
+                    initialPos = new Vector2(-2.67f, -.58f), solutionPos = new Vector2(-2.75f, 1.95f),
                     initialAngleDeg = 15f, solutionAngleDeg = 135f,
                     constraints = FullBench(true)
                 },
                 new OpticData {
                     id = 15, type = "PlaneMirror", color = "White", interactive = true, fromInventory = true, size = new Vector2(1.35f, .14f),
-                    initialPos = new Vector2(1.4f, 2.6f), solutionPos = new Vector2(4.733f, -.858f),
+                    initialPos = new Vector2(6.03f, -.35f), solutionPos = new Vector2(4.733f, -.858f),
                     initialAngleDeg = 0f, solutionAngleDeg = 28.5f,
                     constraints = FullBench(true)
                 },
                 new OpticData {
                     id = 16, type = "PlaneMirror", color = "White", interactive = true, fromInventory = true, size = new Vector2(1.25f, .14f),
-                    initialPos = new Vector2(-1.6f, 2.6f), solutionPos = new Vector2(-2.85f, -2.20f),
+                    initialPos = new Vector2(-3.55f, -3.14f), solutionPos = new Vector2(-2.85f, -2.20f),
                     initialAngleDeg = 0f, solutionAngleDeg = -45f,
                     constraints = FullBench(true)
                 }
@@ -856,7 +861,7 @@ namespace Lumina.LevelsUI
 
         private static LevelData BuildA12GrandUnified() => new LevelData {
             id = 212, parMoves = 7, chapter = "星穹宗师", title = "A12 · 大统一光阵",
-            tutorial = "拖动黑洞导引红光入虫洞并增能，绿光开闸中靶，蓝光经凹面镜折返命中三原色靶。",
+            tutorial = "移动黑洞，把红光引入虫洞，再用放大晶体增强红光。绿光开闸后，让蓝光穿过闸门，经曲面镜折返。",
             emitters = new[] {
                 new EmitterData { id = 1, position = new Vector2(-6.6f, .75f), direction = Dir12Deg, color = "White", energy = 1f }
             },
@@ -887,7 +892,7 @@ namespace Lumina.LevelsUI
                 },
                 new OpticData {
                     id = 15, type = "EnergyAmplifier", color = "White", interactive = true, fromInventory = true, size = new Vector2(.72f, .72f),
-                    initialPos = new Vector2(-5.4f, 2.5f), solutionPos = new Vector2(-3.6f, -2.55f),
+                    initialPos = new Vector2(-2.47f, -3.33f), solutionPos = new Vector2(-3.6f, -2.55f),
                     initialAngleDeg = 0f, solutionAngleDeg = 0f, amplificationFactor = 1.65f,
                     constraints = FullBench(false)
                 },
@@ -904,7 +909,7 @@ namespace Lumina.LevelsUI
                     constraints = new MovementData { moveMode = "Locked", canRotate = true }
                 },
                 new OpticData {
-                    id = 18, type = "CurvedMirror", color = "White", interactive = true, size = new Vector2(2.2f, .16f),
+                    id = 18, type = "CurvedMirror", color = "White", interactive = true, size = new Vector2(1.80f, .16f),
                     initialPos = new Vector2(5.5f, -2.05f), solutionPos = new Vector2(5.5f, -2.60f),
                     initialAngleDeg = 90f, solutionAngleDeg = 90f, curvatureRadius = 2.8f, isConcave = true,
                     constraints = new MovementData { moveMode = "Rail", railStart = new Vector2(5.5f, -3.10f), railEnd = new Vector2(5.5f, -1.75f), canRotate = false }
@@ -926,135 +931,9 @@ namespace Lumina.LevelsUI
             },
             receivers = new[] {
                 new ReceiverData { id = 80, position = new Vector2(-1.5f, -2.55f), size = new Vector2(.66f, .66f), requiredColor = "Red", exactColor = true, minRequiredEnergy = 1.15f, blocksLaser = true },
-                new ReceiverData { id = 81, position = new Vector2(5.7f, -1.263f), size = new Vector2(.64f, .64f), requiredColor = "Green", exactColor = true, blocksLaser = true },
+                new ReceiverData { id = 81, position = new Vector2(6.14f, -1.263f), size = new Vector2(.64f, .64f), requiredColor = "Green", exactColor = true, blocksLaser = true },
                 new ReceiverData { id = 82, position = new Vector2(2.3f, -3.07f), size = new Vector2(.72f, .72f), requiredColor = "Blue", exactColor = true, blocksLaser = true }
             }
         };
-    }
-
-    /// <summary>无尽模式程序化关卡生成器：基于正向几何折线生成 100% 保证可解的递增难度随机关卡。</summary>
-    public static class EndlessLevelGenerator
-    {
-        private static readonly string[] Colors = { "Red", "Cyan", "Green", "Yellow", "Magenta" };
-
-        public static LevelData Generate(int streak, int seed)
-        {
-            var rng = new System.Random(seed ^ (streak * 7919 + 31337));
-            int bounces = Mathf.Clamp(2 + streak / 2, 2, 5);
-            string color = Colors[rng.Next(Colors.Length)];
-            bool useFilter = streak >= 2;
-            string emitColor = useFilter ? "White" : color;
-
-            // 构建垂直-水平交替的无自交锯齿光路（坐标严格控制在光学台安全区内）
-            var waypoints = new List<Vector2>();
-            float startX = -6.2f;
-            float curY = (float)(rng.NextDouble() * 4.4 - 2.2);
-            curY = Mathf.Round(curY * 2f) * .5f;
-            waypoints.Add(new Vector2(startX, curY));
-
-            float stepX = 11.4f / (bounces + 1);
-            float curX = startX;
-            for (int i = 0; i < bounces; i++)
-            {
-                if (i % 2 == 0)
-                {
-                    curX += stepX * (0.95f + (float)rng.NextDouble() * 0.25f);
-                    curX = Mathf.Clamp(Mathf.Round(curX * 4f) * .25f, -4.5f, 5.2f);
-                    waypoints.Add(new Vector2(curX, curY));
-                }
-                else
-                {
-                    float nextY = curY >= 0f ? -1.4f - (float)rng.NextDouble() * 1.4f : 1.4f + (float)rng.NextDouble() * 1.4f;
-                    curY = Mathf.Clamp(Mathf.Round(nextY * 4f) * .25f, -2.9f, 2.9f);
-                    waypoints.Add(new Vector2(curX, curY));
-                }
-            }
-            Vector2 endPoint = bounces % 2 == 1
-                ? new Vector2(curX, curY >= 0 ? -2.6f : 2.6f)
-                : new Vector2(Mathf.Min(6.1f, curX + 2.4f), curY);
-            waypoints.Add(endPoint);
-
-            var optics = new List<OpticData>();
-            int nextId = 10;
-            for (int i = 1; i < waypoints.Count - 1; i++)
-            {
-                Vector2 dirIn = (waypoints[i] - waypoints[i - 1]).normalized;
-                Vector2 dirOut = (waypoints[i + 1] - waypoints[i]).normalized;
-                Vector2 normal = (-dirIn + dirOut).normalized;
-                float solAngle = Mathf.Atan2(normal.y, normal.x) * Mathf.Rad2Deg - 90f;
-                solAngle = Mathf.Round(solAngle / 5f) * 5f;
-                Vector2 center = waypoints[i] - normal * 0.07f;
-                float initAngle = solAngle + (rng.Next(2) == 0 ? 30f : -30f);
-                bool railMove = i == 1 && streak >= 1;
-                Vector2 railDir = Mathf.Abs(dirIn.x) > 0.5f ? Vector2.right : Vector2.up;
-                Vector2 initPos = railMove ? center + railDir * (rng.Next(2) == 0 ? .85f : -.85f) : center;
-                initPos = new Vector2(Mathf.Clamp(initPos.x, -6.5f, 6.5f), Mathf.Clamp(initPos.y, -3.2f, 3.2f));
-                optics.Add(new OpticData {
-                    id = nextId++, type = "PlaneMirror", color = "White", interactive = true,
-                    size = new Vector2(1.27f, .14f),
-                    initialPos = initPos, solutionPos = center,
-                    initialAngleDeg = initAngle, solutionAngleDeg = solAngle,
-                    constraints = railMove
-                        ? new MovementData { moveMode = "Rail", railStart = center - railDir * 1.4f, railEnd = center + railDir * 1.4f, canRotate = true }
-                        : new MovementData { moveMode = "Locked", canRotate = true }
-                });
-            }
-
-            if (useFilter)
-            {
-                Vector2 mid = (waypoints[waypoints.Count - 2] + waypoints[waypoints.Count - 1]) * .5f;
-                Vector2 segDir = (waypoints[waypoints.Count - 1] - waypoints[waypoints.Count - 2]).normalized;
-                float fAngle = Mathf.Abs(segDir.x) > .5f ? 90f : 0f;
-                optics.Add(new OpticData {
-                    id = nextId++, type = "ColorFilter", color = color, interactive = false,
-                    size = new Vector2(1.15f, .12f), initialPos = mid, solutionPos = mid,
-                    initialAngleDeg = fAngle, solutionAngleDeg = fAngle,
-                    constraints = new MovementData { moveMode = "Locked", canRotate = false }
-                });
-            }
-
-            // 在安全远离参考折线的空白处放置 1~2 枚危险核增加解谜张力
-            var hazards = new List<HazardData>();
-            int hazardCount = Mathf.Clamp(streak / 2, 0, 2);
-            for (int h = 0; h < hazardCount; h++)
-            {
-                for (int tries = 0; tries < 24; tries++)
-                {
-                    Vector2 cand = new Vector2((float)(rng.NextDouble() * 9.0 - 4.5), (float)(rng.NextDouble() * 5.2 - 2.6));
-                    if (DistanceToPolyline(cand, waypoints) < 1.15f) continue;
-                    hazards.Add(new HazardData { id = 90 + h, position = cand, size = new Vector2(.56f, .56f), blocksLaser = true });
-                    break;
-                }
-            }
-
-            return new LevelData {
-                id = 300 + streak, parMoves = optics.Count + (streak >= 1 ? 1 : 0),
-                chapter = "无尽挑战", title = $"无尽第 {streak + 1} 轮 · {bounces}折光阵",
-                tutorial = useFilter
-                    ? $"程序化生成第 {streak + 1} 关：完成 {bounces} 次反射并经滤片匹配纯色靶心（当前连胜 {streak}）。"
-                    : $"程序化生成第 {streak + 1} 关：规划 {bounces} 次反射路径避开危险核（当前连胜 {streak}）。",
-                emitters = new[] {
-                    new EmitterData { id = 1, position = waypoints[0], direction = (waypoints[1] - waypoints[0]).normalized, color = emitColor, energy = 1f }
-                },
-                optics = optics.ToArray(),
-                obstacles = Array.Empty<ObstacleData>(), switches = Array.Empty<SwitchData>(),
-                gates = Array.Empty<GateData>(), hazards = hazards.ToArray(),
-                receivers = new[] {
-                    new ReceiverData { id = 80, position = endPoint, size = new Vector2(.62f, .62f), requiredColor = color, exactColor = useFilter, blocksLaser = true }
-                }
-            };
-        }
-
-        private static float DistanceToPolyline(Vector2 p, List<Vector2> pts)
-        {
-            float best = float.MaxValue;
-            for (int i = 0; i < pts.Count - 1; i++)
-            {
-                Vector2 a = pts[i], b = pts[i + 1], ab = b - a;
-                float t = ab.sqrMagnitude < 1e-6f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
-                best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
-            }
-            return best;
-        }
     }
 }

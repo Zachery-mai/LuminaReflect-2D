@@ -9,6 +9,7 @@ Shader "Lumina/LaserBeam2D"
         _PulseDensity ("Pulse density", Float) = 3
         _HDRMultiplier ("HDR intensity", Float) = 1.6
         _Textured ("Sprite or particle mode", Range(0,1)) = 0
+        [HideInInspector] _VisibleHalfSize ("Board half size", Vector) = (0,0,0,0)
         [HideInInspector] _RendererColor ("Sprite tint", Color) = (1,1,1,1)
     }
     SubShader
@@ -26,15 +27,17 @@ Shader "Lumina/LaserBeam2D"
             #include "UnityCG.cginc"
 
             struct Input { float4 vertex : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 vertex : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 vertex : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float2 world : TEXCOORD1; };
             sampler2D _MainTex, _EnergyTex;
             float4 _RendererColor;
+            float4 _VisibleHalfSize;
             float _FlowSpeed, _PulseDensity, _HDRMultiplier, _Textured;
 
             Varyings vert(Input v)
             {
                 Varyings o;
                 o.vertex = UnityObjectToClipPos(v.vertex);
+                o.world = mul(unity_ObjectToWorld, v.vertex).xy;
                 o.color = v.color * _RendererColor;
                 o.uv = v.uv;
                 return o;
@@ -52,6 +55,12 @@ Shader "Lumina/LaserBeam2D"
                 float pulse = lerp(0.76, 1.18, wave1 * wave1 * 0.72 + wave2 * 0.28);
                 half energy = tex2D(_EnergyTex, float2(saturate(i.uv.x), 0.5)).r;
                 half alpha = lerp(saturate(falloff + coreHot * 0.35) * energy, texel.a, _Textured);
+                // 仅在关卡光学台边缘淡出，防止远端光束越过面板后再次出现。追踪结果保持完整。
+                if (_VisibleHalfSize.x > 0.0)
+                {
+                    float2 margin = _VisibleHalfSize.xy - abs(i.world);
+                    alpha *= smoothstep(0.0, 0.65, min(margin.x, margin.y));
+                }
                 half3 coreTint = lerp(i.color.rgb, half3(1.0, 1.0, 1.0), coreHot * 0.38 * (1.0 - _Textured));
                 return half4(coreTint * texel.rgb * _HDRMultiplier * lerp(pulse, 1.0, _Textured),
                              i.color.a * alpha);

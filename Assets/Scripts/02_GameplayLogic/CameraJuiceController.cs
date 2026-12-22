@@ -14,6 +14,21 @@ namespace Lumina.GameplayLogic
         private Vector3 currentFocusOffset;
         private float shakeTimer, shakeStrength;
         private bool capturedBase, wasHazard;
+        private Vector3 framingOffset;
+
+        /// <summary>在场景初始镜位上叠加取景偏移，保留拖拽精调、震动与重置共用的基准。</summary>
+        public void SetFramingOffset(Vector2 offset)
+        {
+            var cam = ResolveCamera();
+            if (!cam) return;
+            if (!capturedBase)
+            {
+                baseCameraPos = cam.transform.position;
+                capturedBase = true;
+            }
+            framingOffset = offset;
+            cam.transform.position = baseCameraPos + framingOffset + currentFocusOffset;
+        }
 
         private void OnEnable()
         {
@@ -30,6 +45,7 @@ namespace Lumina.GameplayLogic
                 simulation.LevelRestored -= ResetCamera;
                 simulation.OnLevelCleared -= OnCleared;
             }
+            framingOffset = Vector3.zero;
             ResetCamera();
         }
 
@@ -50,7 +66,7 @@ namespace Lumina.GameplayLogic
             wasHazard = false;
             currentFocusOffset = Vector3.zero;
             var cam = ResolveCamera();
-            if (cam && capturedBase) cam.transform.position = baseCameraPos;
+            if (cam && capturedBase) cam.transform.position = baseCameraPos + framingOffset;
         }
 
         private void LateUpdate()
@@ -84,7 +100,7 @@ namespace Lumina.GameplayLogic
                 float decay = Mathf.Clamp01(shakeTimer / 0.22f);
                 shakeOffset = new Vector3(Mathf.Sin(t) * shakeStrength * decay, Mathf.Cos(t * 1.37f) * shakeStrength * decay, 0f);
             }
-            cam.transform.position = baseCameraPos + currentFocusOffset + shakeOffset;
+            cam.transform.position = baseCameraPos + framingOffset + currentFocusOffset + shakeOffset;
         }
     }
 }

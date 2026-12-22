@@ -8,12 +8,16 @@ using UnityEngine;
 
 namespace Lumina.Tests.EditMode
 {
-    /// <summary>验证独立新手训练营 3 关、星穹秘境 12 关、编辑器模板与黑洞可拖拽契约。</summary>
+    /// <summary>验证独立新手训练营前七课、星穹秘境 12 关、编辑器模板与黑洞可拖拽契约。</summary>
     public sealed class AstralAndTutorialLevelTests
     {
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
         public void TutorialAcademyLevelPassesInitialAndSolutionValidation(int index)
         {
             var data = TutorialAcademyCatalog.Read(index);

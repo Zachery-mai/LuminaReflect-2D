@@ -21,7 +21,7 @@ namespace Lumina.RenderingVFX
             private Texture2D profile;
             private Color32[] samples;
             private float length;
-            private int lastId;
+            private int firstId, lastId;
             private LaserColor color;
             private bool inside;
 
@@ -45,7 +45,7 @@ namespace Lumina.RenderingVFX
             internal void Begin(RaySegment s)
             {
                 points.Clear(); distances.Clear(); energies.Clear();
-                length=0; color=s.Color; inside=s.IsInternalRefraction;
+                firstId=s.SegmentId; length=0; color=s.Color; inside=s.IsInternalRefraction;
                 points.Add(s.StartPoint); distances.Add(0f);
                 root.gameObject.SetActive(true);
             }
@@ -58,6 +58,27 @@ namespace Lumina.RenderingVFX
                 lastId=s.SegmentId;
             }
             internal void Hide() => root.gameObject.SetActive(false);
+            /// <summary>回放时只改变已抵达的顶点和未走完的末段，不重复上传宽度曲线和能量纹理。</summary>
+            internal void Reveal(BeamWavefront wave)
+            {
+                float distance=wave.Distance-wave[firstId].Start;
+                if (distance<=0f)
+                {
+                    foreach (var line in lines) line.positionCount=0;
+                    return;
+                }
+                int end=1;
+                while (end<points.Count-1 && distances[end]<distance) end++;
+                float t=Mathf.InverseLerp(distances[end-1],distances[end],distance);
+                Vector2 tip=Vector2.Lerp(points[end-1],points[end],t);
+                foreach (var line in lines)
+                {
+                    int changed=Mathf.Max(0,line.positionCount-1);
+                    line.positionCount=end+1;
+                    for (int i=changed;i<end;i++) line.SetPosition(i,points[i]);
+                    line.SetPosition(end,tip);
+                }
+            }
             internal void SetMaterial(Material material)
             {
                 foreach (var line in lines) line.sharedMaterial=material;
@@ -68,7 +89,7 @@ namespace Lumina.RenderingVFX
                 if (root) Destroy(root.gameObject);
             }
 
-            internal void Draw()
+            internal void Draw(Vector2 visibleHalfSize)
             {
                 // 宽度沿弧长插值。单独的线性纹理让超过八个拐点的链也能保留各段透明度。
                 int n=points.Count;
@@ -102,6 +123,7 @@ namespace Lumina.RenderingVFX
                 profile.Apply(false);
                 properties.SetFloat("_PulseDensity",Mathf.Max(1f,length*1.7f));
                 properties.SetFloat("_FlowSpeed",.75f/Mathf.Max(.5f,length));
+                properties.SetVector("_VisibleHalfSize",new Vector4(visibleHalfSize.x,visibleHalfSize.y,0,0));
                 Color rgb=color.ToUnityColor();
                 Layer(0,.36f,rgb,.23f);
                 Layer(1,.12f,rgb,.9f);
@@ -139,6 +161,8 @@ namespace Lumina.RenderingVFX
         }
         private Material ResolveMaterial() => sharedBeamMaterial ? sharedBeamMaterial : GetComponent<ProceduralSpriteFactory>().BeamMaterial;
         private int used;
+        /// <summary>以世界原点为中心的显示半宽高。零值保持全屏显示，独立光学实验不裁切。</summary>
+        public Vector2 VisibleHalfSize { get; set; }
         internal void Begin() => used=0;
         internal Chain Take(RaySegment segment)
         {
@@ -149,8 +173,12 @@ namespace Lumina.RenderingVFX
         }
         internal void End()
         {
-            for (int i=0;i<used;i++) chains[i].Draw();
+            for (int i=0;i<used;i++) chains[i].Draw(VisibleHalfSize);
             for (int i=used;i<chains.Count;i++) chains[i].Hide();
+        }
+        internal void Reveal(BeamWavefront wave)
+        {
+            for (int i=0;i<used;i++) chains[i].Reveal(wave);
         }
         public int Capacity => chains.Count;
         public int ActiveChains => used;

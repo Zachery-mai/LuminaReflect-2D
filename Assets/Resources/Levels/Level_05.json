@@ -2,13 +2,13 @@
   "id": 5,
   "title": "双路避险",
   "chapter": "光学篇",
-  "tutorial": "沿轨道移动半透分光镜，使反射与直行两路青光避开中央危险过载核，同时点亮上下两枚青靶。",
+  "tutorial": "分光镜把青光分成两束。让两束光避开危险核，同时照亮上下两个接收器。",
   "parMoves": 4,
   "emitters": [
     {
       "id": 1,
-      "position": {"x": -6.2, "y": -1.0},
-      "direction": {"x": 1.0, "y": 0.0},
+      "position": {"x": -6.55, "y": 0},
+      "direction": {"x": 1, "y": 0},
       "color": "Cyan",
       "energy": 1
     }
@@ -19,74 +19,98 @@
       "type": "BeamSplitter",
       "color": "White",
       "size": {"x": 1.27, "y": 0.12},
-      "initialPos": {"x": -0.8575736, "y": -1.0424264},
-      "solutionPos": {"x": -1.9575736, "y": -1.0424264},
-      "initialAngleDeg": 45.0,
-      "solutionAngleDeg": 45.0,
+      "initialPos": {"x": -2.56514719, "y": 0},
+      "solutionPos": {"x": -4.21514719, "y": 0},
+      "initialAngleDeg": 35,
+      "solutionAngleDeg": 45,
       "interactive": true,
       "constraints": {
         "moveMode": "Rail",
-        "railStart": {"x": -3.3575736, "y": -1.0424264},
-        "railEnd": {"x": -0.5575736, "y": -1.0424264},
-        "canRotate": false,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "canRotate": true,
+        "railStart": {"x": -4.46514719, "y": 0},
+        "railEnd": {"x": -1.31514719, "y": 0},
+        "useAngleLimit": true,
+        "minAngleDeg": 20,
+        "maxAngleDeg": 160
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 1.0, "y": 0.0},
-      "referenceOut": {"x": 0.0, "y": 1.0}
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": 1}
     },
     {
       "id": 11,
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -3.2494975, "y": 2.3494975},
-      "solutionPos": {"x": -2.0494975, "y": 2.3494975},
-      "initialAngleDeg": -100.0,
-      "solutionAngleDeg": -135.0,
+      "initialPos": {"x": 4.59899495, "y": 0},
+      "solutionPos": {"x": 4.59899495, "y": 0},
+      "initialAngleDeg": 70,
+      "solutionAngleDeg": 135,
       "interactive": true,
       "constraints": {
-        "moveMode": "Rail",
-        "railStart": {"x": -3.6494975, "y": 2.3494975},
-        "railEnd": {"x": -1.4494975, "y": 2.3494975},
+        "moveMode": "Locked",
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "useAngleLimit": true,
+        "minAngleDeg": 20,
+        "maxAngleDeg": 160
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 0.0, "y": 1.0},
-      "referenceOut": {"x": 1.0, "y": 0.0}
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": -1}
     },
     {
       "id": 12,
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": 3.5494975, "y": -0.9505025},
-      "solutionPos": {"x": 3.5494975, "y": -0.9505025},
-      "initialAngleDeg": 100.0,
-      "solutionAngleDeg": 135.0,
+      "initialPos": {"x": -4.34949747, "y": 2.72949747},
+      "solutionPos": {"x": -4.34949747, "y": 2.72949747},
+      "initialAngleDeg": -105,
+      "solutionAngleDeg": -135,
       "interactive": true,
       "constraints": {
         "moveMode": "Locked",
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "useAngleLimit": true,
+        "minAngleDeg": -165,
+        "maxAngleDeg": -95
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 1.0, "y": 0.0},
-      "referenceOut": {"x": 0.0, "y": -1.0}
+      "referenceIn": {"x": 0, "y": 1},
+      "referenceOut": {"x": 1, "y": 0}
+    },
+    {
+      "id": 13,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -1.69949747, "y": -1.62949747},
+      "solutionPos": {"x": -1.69949747, "y": -1.62949747},
+      "initialAngleDeg": -45,
+      "solutionAngleDeg": -45,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "canRotate": false,
+        "railStart": {"x": -1.69949747, "y": -3.02949747},
+        "railEnd": {"x": -1.69949747, "y": -1.37949747}
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0, "y": -1},
+      "referenceOut": {"x": 1, "y": 0}
     }
   ],
   "obstacles": [
     {
       "id": 40,
-      "position": {"x": 0.8, "y": -2.35},
-      "size": {"x": 0.34, "y": 2.1},
+      "position": {"x": 1.7, "y": 1.41},
+      "size": {"x": 0.36, "y": 1.76},
+      "angleDeg": 0
+    },
+    {
+      "id": 41,
+      "position": {"x": 1.7, "y": -1.41},
+      "size": {"x": 0.36, "y": 1.76},
       "angleDeg": 0
     }
   ],
@@ -95,8 +119,15 @@
   "hazards": [
     {
       "id": 90,
-      "position": {"x": 0.8, "y": 0.85},
-      "size": {"x": 0.62, "y": 0.62},
+      "position": {"x": -0.14, "y": 1.09},
+      "size": {"x": 0.6, "y": 0.6},
+      "angleDeg": 0,
+      "blocksLaser": true
+    },
+    {
+      "id": 91,
+      "position": {"x": 3.35, "y": -1.11},
+      "size": {"x": 0.6, "y": 0.6},
       "angleDeg": 0,
       "blocksLaser": true
     }
@@ -104,19 +135,58 @@
   "receivers": [
     {
       "id": 80,
-      "position": {"x": 5.0, "y": 2.3},
-      "size": {"x": 0.58, "y": 0.58},
+      "position": {"x": 4.5, "y": 2.68},
+      "size": {"x": 0.62, "y": 0.62},
       "requiredColor": "Cyan",
-      "exactColor": false,
+      "exactColor": true,
       "blocksLaser": true
     },
     {
       "id": 81,
-      "position": {"x": 3.5, "y": -3.2},
-      "size": {"x": 0.58, "y": 0.58},
+      "position": {"x": 4.5, "y": -2.68},
+      "size": {"x": 0.62, "y": 0.62},
       "requiredColor": "Cyan",
-      "exactColor": false,
+      "exactColor": true,
       "blocksLaser": true
+    }
+  ],
+  "routes": [
+    {
+      "name": "北枝南引",
+      "clue": "把分光镜移到左上方镜子的正下方，让直行的光束在右侧转向下方。",
+      "via": [
+        12
+      ],
+      "overrides": []
+    },
+    {
+      "name": "南枝北引",
+      "clue": "让反射光走下路，直行的光束在右侧转向上方。",
+      "via": [
+        13
+      ],
+      "overrides": [
+        {
+          "id": 10,
+          "position": {"x": -1.56514719, "y": 0},
+          "angleDeg": 135
+        },
+        {
+          "id": 11,
+          "position": {"x": 4.59899495, "y": 0},
+          "angleDeg": 45
+        },
+        {
+          "id": 12,
+          "position": {"x": -4.34949747, "y": 2.72949747},
+          "angleDeg": -105
+        },
+        {
+          "id": 13,
+          "position": {"x": -1.69949747, "y": -2.72949747},
+          "angleDeg": -45
+        }
+      ]
     }
   ]
 }

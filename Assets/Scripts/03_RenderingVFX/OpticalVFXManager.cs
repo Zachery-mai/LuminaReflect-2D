@@ -27,23 +27,29 @@ namespace Lumina.RenderingVFX
         private readonly List<Indicator> rings=new List<Indicator>();
         private readonly List<LineRenderer> hazardRings=new List<LineRenderer>();
         private readonly List<Pulse> pulses=new List<Pulse>();
-        private readonly List<(Vector2 a, Vector2 b, Color c)> cometPath=new List<(Vector2, Vector2, Color)>();
         private readonly Dictionary<TargetReceiver,Action<bool>> listeners=new Dictionary<TargetReceiver,Action<bool>>();
         private LaserSimulationManager simulation;
+        private LaserBeamRenderer beams;
+        private ProceduralAudioManager audioManager;
+        private StrokePool waveRings;
         private ProceduralSpriteFactory art;
         private Transform root;
         private ParticleSystem sparks,embers,bursts,dust;
         private RayTraceResult trace;
         private int used,sequence;
-        private float nextEmission,nextDust,cometStartTime=-10f;
+        private float nextEmission,nextDust,lastDistance=-1f;
+        private bool suppressed;
 
         private void OnEnable()
         {
             simulation=GetComponent<LaserSimulationManager>();
+            beams=GetComponent<LaserBeamRenderer>();
+            audioManager=GetComponent<ProceduralAudioManager>();
             art=GetComponent<ProceduralSpriteFactory>();
             if (!root)
             {
                 root=VisualGeometry.Child(transform,"Optical effects");
+                waveRings=new StrokePool(root,art.BeamMaterial,LuminaSorting.VFX);
                 sparks=Particles("Mirror sparks",LabSprite.Star);
                 embers=Particles("Absorption embers",LabSprite.Glow);
                 bursts=Particles("Charge burst",LabSprite.Star);
@@ -53,7 +59,7 @@ namespace Lumina.RenderingVFX
             sparks.Play(); embers.Play(); bursts.Play(); dust.Play();
             simulation.OnRayTraceUpdated+=SetTrace;
             simulation.LevelRestored+=ResetEffects;
-            simulation.OnLevelCleared+=StartCometTour;
+            simulation.OnLevelCleared+=FinalBurst;
             simulation.PartRegistrationChanged+=Registration;
             for (int i=0;i<simulation.Receivers.Count;i++) Registration(simulation.Receivers[i],true);
             SetTrace(simulation.LastResult);
@@ -83,8 +89,9 @@ namespace Lumina.RenderingVFX
                 if (ring.Orbit) ring.Orbit.enabled=false;
             }
             foreach (var h in hazardRings) if (h) h.enabled=false;
-            cometPath.Clear();
-            cometStartTime=-10f;
+            waveRings.Begin();
+            waveRings.End();
+            lastDistance=-1f;
             nextEmission=0;
             nextDust=0;
         }
@@ -92,7 +99,7 @@ namespace Lumina.RenderingVFX
         {
             simulation.OnRayTraceUpdated-=SetTrace;
             simulation.LevelRestored-=ResetEffects;
-            simulation.OnLevelCleared-=StartCometTour;
+            simulation.OnLevelCleared-=FinalBurst;
             simulation.PartRegistrationChanged-=Registration;
             foreach (var entry in listeners)
                 if (entry.Key) entry.Key.ChargeStateChanged-=entry.Value;
@@ -124,31 +131,67 @@ namespace Lumina.RenderingVFX
             radius=shape ? Mathf.Max(shape.bounds.extents.x,shape.bounds.extents.y)+.13f : .5f;
             color=target.RequiredColor==LaserColor.None ? Color.cyan : target.RequiredColor.ToUnityColor();
         }
-        private void StartCometTour(LevelClearStats stats)
+        private void FinalBurst(LevelClearStats stats)
         {
-            cometPath.Clear();
-            if (trace==null) return;
-            foreach (var s in trace.Segments)
-                if ((s.EndPoint-s.StartPoint).sqrMagnitude>.001f)
-                    cometPath.Add((s.StartPoint,s.EndPoint,Color.Lerp(s.Color.ToUnityColor(),new Color(1f,.88f,.52f),.55f)));
-            cometStartTime=Time.unscaledTime;
             foreach (var r in simulation.Receivers)
                 Spray(bursts,r.transform.position,Vector2.up,new Color(1f,.86f,.48f),28,360);
         }
-        private void AnimateComet()
+
+        /// <summary>各支路按自身父链光程绘制星芒和尾迹，反射、分光、瞬移后不跨空白区补线。</summary>
+        private void AnimateWave()
         {
-            if (cometPath.Count==0) return;
-            float elapsed=Time.unscaledTime-cometStartTime;
-            const float duration=1.15f;
-            if (elapsed<0f || elapsed>duration) { cometPath.Clear(); return; }
-            float f=elapsed/duration*cometPath.Count;
-            int idx=Mathf.Clamp((int)f,0,cometPath.Count-1);
-            float localT=f-idx;
-            var seg=cometPath[idx];
-            Vector2 pos=Vector2.Lerp(seg.a,seg.b,localT);
-            Spot(pos,.72f,new Color(1f,.92f,.62f,.95f),LabSprite.Star);
-            Spot(pos,1.15f,new Color(seg.c.r,seg.c.g,seg.c.b,.45f),LabSprite.Glow);
-            Spray(sparks,pos,Vector2.up,seg.c,2,360);
+            var wave=beams.Wave;
+            float distance=wave.Distance;
+            if (distance<0f || distance<lastDistance) lastDistance=-1f;
+            if (distance<0f) return;
+            bool replay=beams.IsReplaying;
+            var gold=new Color(1f,.79f,.36f);
+            for (int i=0;i<wave.Count;i++)
+            {
+                var step=wave[i];
+                if (distance<step.Start) continue;
+                var s=step.Segment;
+                var color=Color.Lerp(s.Color.ToUnityColor(),gold,.25f);
+                var core=Color.Lerp(color,Color.white,.64f);
+                if (distance<step.End)
+                {
+                    float t=Mathf.InverseLerp(step.Start,step.End,distance);
+                    var pos=Vector2.Lerp(s.StartPoint,s.EndPoint,t);
+                    if (!beams.OnBoard(pos)) continue;
+                    Spot(pos,1.16f,new Color(color.r,color.g,color.b,.41f),LabSprite.Glow);
+                    Spot(pos,.8f,core,LabSprite.Star);
+                    Spot(pos,.3f,Color.white,LabSprite.Glow);
+                    // 双脉冲外框使头部在同色长光束上也容易辨认。
+                    var ring=waveRings.Take(gold,.037f);
+                    VisualGeometry.Arc(ring,pos,.18f,0,360,28);
+                }
+                if (distance-step.End<.84f)
+                {
+                    for (int n=1;n<=6;n++)
+                    {
+                        float d=distance-n*.14f;
+                        if (d<step.Start || d>=step.End) continue;
+                        var p=Vector2.Lerp(s.StartPoint,s.EndPoint,Mathf.InverseLerp(step.Start,step.End,d));
+                        if (!beams.OnBoard(p)) continue;
+                        color.a=(7-n)*.11f;
+                        Spot(p,.078f*(7-n),color,LabSprite.Glow);
+                    }
+                }
+                if (!s.DidHit || distance<step.End || !beams.OnBoard(s.EndPoint)) continue;
+                bool target=s.HitSurfaceType==OpticalSurfaceType.Receiver;
+                if (replay && lastDistance<step.End && audioManager)
+                    audioManager.PlayContact(s.BounceIndex,target);
+                float age=Mathf.Clamp01((distance-step.End)/(target?3.5f:2.2f));
+                if (age<1f)
+                {
+                    color.a=.85f*(1f-age);
+                    var echo=waveRings.Take(color,.058f-.042f*age);
+                    VisualGeometry.Arc(echo,s.EndPoint,.1f+(target?.64f:.33f)*age,0,360,36);
+                    Spot(s.EndPoint,.9f,color,LabSprite.Glow);
+                }
+                if (replay) Spot(s.EndPoint,.35f+.38f*(1f-age),target?gold:core,LabSprite.Star);
+            }
+            lastDistance=distance;
         }
         private void Burst(TargetReceiver target)
         {
@@ -253,6 +296,16 @@ namespace Lumina.RenderingVFX
         private void LateUpdate()
         {
             used=0;
+            bool mask=beams && beams.MaskLiveHits;
+            if (mask && !suppressed)
+            {
+                // 暂停下的粒子不会自行消退，进入回放或盲光布阵时需主动消除旧命中。
+                sparks.Clear();
+                embers.Clear();
+                bursts.Clear();
+                foreach (var p in pulses) p.Ring.enabled=p.Echo.enabled=false;
+            }
+            suppressed=mask;
             bool emit=Time.time>=nextEmission;
             if (emit) nextEmission=Time.time+.09f;
             if (simulation.isActiveAndEnabled)
@@ -278,7 +331,7 @@ namespace Lumina.RenderingVFX
                     Spot(spec.Origin,.62f+.22f*Mathf.Clamp01(spec.Energy),color,LabSprite.Glow);
                     Spot(spec.Origin,.28f,Color.Lerp(color,Color.white,.6f),LabSprite.Star);
                 }
-                for (int i=0;i<simulation.Switches.Count;i++)
+                for (int i=0;!mask && i<simulation.Switches.Count;i++)
                 {
                     var sw=simulation.Switches[i];
                     if (!sw.IsActive) continue;
@@ -286,7 +339,7 @@ namespace Lumina.RenderingVFX
                     c.a=.48f+.16f*Mathf.Sin(Time.time*6f);
                     Spot(sw.transform.position,.92f,c,LabSprite.Glow);
                 }
-                if (trace!=null) foreach (var s in trace.Segments)
+                if (trace!=null && !mask) foreach (var s in trace.Segments)
                 {
                     if (!s.DidHit) continue;
                     Color color=s.Color.ToUnityColor();
@@ -334,11 +387,13 @@ namespace Lumina.RenderingVFX
                     }
                 }
             }
-            AnimateComet();
+            waveRings.Begin();
+            if (beams && beams.isActiveAndEnabled) AnimateWave();
+            waveRings.End();
             for (int i=used;i<spots.Count;i++) spots[i].enabled=false;
             UpdateRings();
             UpdateHazardRings();
-            AnimatePulses();
+            if (!mask) AnimatePulses();
         }
         private void UpdateRings()
         {
@@ -354,7 +409,8 @@ namespace Lumina.RenderingVFX
                 var ring=rings[i];
                 ReceiverGeometry(target,out var center,out float radius,out var color);
                 ring.Track.enabled=true;
-                Color trackColor=target.IsBlockedByHazard ? new Color(1f,.22f,.28f,.78f) :
+                Color trackColor=suppressed ? Color.Lerp(new Color(.24f,.48f,.68f,.48f),color,.32f) :
+                    target.IsBlockedByHazard ? new Color(1f,.22f,.28f,.78f) :
                     target.IsWrongColorLit ? new Color(1f,.66f,.18f,.75f) :
                     Color.Lerp(new Color(.24f,.48f,.68f,.48f),color,.32f);
                 ring.Track.startColor=ring.Track.endColor=trackColor;
@@ -362,15 +418,16 @@ namespace Lumina.RenderingVFX
                 VisualGeometry.Arc(ring.Track,center,radius,90,-360,64);
 
                 ring.Orbit.enabled=true;
-                float spin=Time.time*(target.IsCharged ? 120f : target.IsLit ? 85f : 28f);
-                Color orbitTint=target.IsCharged ? Color.Lerp(color,Color.white,.55f) :
-                    target.IsWrongColorLit ? new Color(1f,.58f,.18f,.8f) :
+                bool charged=!suppressed && target.IsCharged;
+                float spin=Time.time*(charged ? 120f : !suppressed && target.IsLit ? 85f : 28f);
+                Color orbitTint=charged ? Color.Lerp(color,Color.white,.55f) :
+                    !suppressed && target.IsWrongColorLit ? new Color(1f,.58f,.18f,.8f) :
                     new Color(color.r,color.g,color.b,.52f);
                 ring.Orbit.startColor=ring.Orbit.endColor=orbitTint;
-                ring.Orbit.widthMultiplier=target.IsCharged ? .038f : .026f;
+                ring.Orbit.widthMultiplier=charged ? .038f : .026f;
                 VisualGeometry.Arc(ring.Orbit,center,radius+.11f,spin,110,24);
 
-                ring.Progress.enabled=target.ChargeProgress>0f;
+                ring.Progress.enabled=!suppressed && target.ChargeProgress>0f;
                 if (ring.Progress.enabled)
                 {
                     ring.Progress.startColor=ring.Progress.endColor=Color.Lerp(color,Color.white,.28f);
@@ -397,11 +454,12 @@ namespace Lumina.RenderingVFX
                 Vector2 center=shape ? (Vector2)shape.bounds.center : (Vector2)h.transform.position;
                 float radius=shape ? Mathf.Max(shape.bounds.extents.x,shape.bounds.extents.y)+.12f : .45f;
                 line.enabled=true;
-                float pulse=h.IsTriggered ? .75f+.25f*Mathf.Sin(Time.time*18f) : .42f+.18f*Mathf.Sin(Time.time*4f);
-                line.startColor=line.endColor=new Color(1f,h.IsTriggered ? .28f : .18f,.25f,pulse);
-                line.widthMultiplier=h.IsTriggered ? .072f : .034f;
-                float spin=Time.time*(h.IsTriggered ? -140f : -36f);
-                VisualGeometry.Arc(line,center,radius+(h.IsTriggered ? .06f*Mathf.Sin(Time.time*18f) : 0f),spin,360,8);
+                bool triggered=!suppressed && h.IsTriggered;
+                float pulse=triggered ? .75f+.25f*Mathf.Sin(Time.time*18f) : .42f+.18f*Mathf.Sin(Time.time*4f);
+                line.startColor=line.endColor=new Color(1f,triggered ? .28f : .18f,.25f,pulse);
+                line.widthMultiplier=triggered ? .072f : .034f;
+                float spin=Time.time*(triggered ? -140f : -36f);
+                VisualGeometry.Arc(line,center,radius+(triggered ? .06f*Mathf.Sin(Time.time*18f) : 0f),spin,360,8);
             }
             for (int i=hazards.Count;i<hazardRings.Count;i++) hazardRings[i].enabled=false;
         }

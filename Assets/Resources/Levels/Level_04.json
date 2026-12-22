@@ -2,13 +2,13 @@
   "id": 4,
   "title": "纯红滤谱",
   "chapter": "光学篇",
-  "tutorial": "本关靶心仅接受【纯红光】，白光直射无效！先将红色滤片滑入竖直光路，再对齐下方轨道镜。",
-  "parMoves": 4,
+  "tutorial": "接收器只接受纯红光。试着直接滤出红光，或用两片滤色片依次滤掉蓝光和绿光。",
+  "parMoves": 3,
   "emitters": [
     {
       "id": 1,
-      "position": {"x": -6.3, "y": 1.85},
-      "direction": {"x": 1.0, "y": 0.0},
+      "position": {"x": -6.55, "y": 0},
+      "direction": {"x": 1, "y": 0},
       "color": "White",
       "energy": 1
     }
@@ -19,40 +19,37 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -2.9505025, "y": 1.8994975},
-      "solutionPos": {"x": -2.9505025, "y": 1.8994975},
-      "initialAngleDeg": 170.0,
-      "solutionAngleDeg": 135.0,
+      "initialPos": {"x": -4.00100505, "y": 0},
+      "solutionPos": {"x": -4.00100505, "y": 0},
+      "initialAngleDeg": 20,
+      "solutionAngleDeg": 45,
       "interactive": true,
       "constraints": {
         "moveMode": "Locked",
         "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "useAngleLimit": true,
+        "minAngleDeg": 15,
+        "maxAngleDeg": 165
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 1.0, "y": 0.0},
-      "referenceOut": {"x": 0.0, "y": -1.0}
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": 1}
     },
     {
       "id": 11,
       "type": "ColorFilter",
       "color": "Red",
       "size": {"x": 1.22, "y": 0.12},
-      "initialPos": {"x": -1.5, "y": -0.2},
-      "solutionPos": {"x": -3.0, "y": -0.2},
-      "initialAngleDeg": 0,
-      "solutionAngleDeg": 0,
+      "initialPos": {"x": 0.0, "y": 1.14},
+      "solutionPos": {"x": 0.0, "y": 2.55},
+      "initialAngleDeg": 90,
+      "solutionAngleDeg": 90,
       "interactive": true,
       "constraints": {
         "moveMode": "Rail",
-        "railStart": {"x": -3.3, "y": -0.2},
-        "railEnd": {"x": -1.3, "y": -0.2},
         "canRotate": false,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "railStart": {"x": 0.0, "y": 0.84},
+        "railEnd": {"x": 0.0, "y": 2.85}
       },
       "refractiveIndex": 1.5
     },
@@ -61,30 +58,118 @@
       "type": "PlaneMirror",
       "color": "White",
       "size": {"x": 1.27, "y": 0.14},
-      "initialPos": {"x": -1.9494975, "y": -2.0494975},
-      "solutionPos": {"x": -3.0494975, "y": -2.0494975},
-      "initialAngleDeg": -80.0,
-      "solutionAngleDeg": -45.0,
+      "initialPos": {"x": -4.14949747, "y": 2.59949747},
+      "solutionPos": {"x": -4.14949747, "y": 2.59949747},
+      "initialAngleDeg": -135,
+      "solutionAngleDeg": -135,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0, "y": 1},
+      "referenceOut": {"x": 1, "y": 0}
+    },
+    {
+      "id": 13,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 4.84949747, "y": 2.59949747},
+      "solutionPos": {"x": 4.84949747, "y": 2.59949747},
+      "initialAngleDeg": 110,
+      "solutionAngleDeg": 135,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": true,
+        "useAngleLimit": true,
+        "minAngleDeg": 100,
+        "maxAngleDeg": 165
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": -1}
+    },
+    {
+      "id": 14,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": -4.14949747, "y": -2.59949747},
+      "solutionPos": {"x": -4.14949747, "y": -2.59949747},
+      "initialAngleDeg": -45,
+      "solutionAngleDeg": -45,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false
+      },
+      "refractiveIndex": 1.5,
+      "referenceIn": {"x": 0, "y": -1},
+      "referenceOut": {"x": 1, "y": 0}
+    },
+    {
+      "id": 15,
+      "type": "ColorFilter",
+      "color": "Magenta",
+      "size": {"x": 1.22, "y": 0.12},
+      "initialPos": {"x": 2.0, "y": -2.55},
+      "solutionPos": {"x": 2.0, "y": -2.55},
+      "initialAngleDeg": 90,
+      "solutionAngleDeg": 90,
+      "interactive": false,
+      "constraints": {
+        "moveMode": "Locked",
+        "canRotate": false
+      },
+      "refractiveIndex": 1.5
+    },
+    {
+      "id": 16,
+      "type": "PlaneMirror",
+      "color": "White",
+      "size": {"x": 1.27, "y": 0.14},
+      "initialPos": {"x": 5.94949747, "y": -2.59949747},
+      "solutionPos": {"x": 5.94949747, "y": -2.59949747},
+      "initialAngleDeg": 45,
+      "solutionAngleDeg": 45,
       "interactive": true,
       "constraints": {
         "moveMode": "Rail",
-        "railStart": {"x": -3.7494975, "y": -2.0494975},
-        "railEnd": {"x": -1.6494975, "y": -2.0494975},
-        "canRotate": true,
-        "useAngleLimit": false,
-        "minAngleDeg": -180,
-        "maxAngleDeg": 180
+        "canRotate": false,
+        "railStart": {"x": 4.24949747, "y": -2.59949747},
+        "railEnd": {"x": 6.19949747, "y": -2.59949747}
       },
       "refractiveIndex": 1.5,
-      "referenceIn": {"x": 0.0, "y": -1.0},
-      "referenceOut": {"x": 1.0, "y": 0.0}
+      "referenceIn": {"x": 1, "y": 0},
+      "referenceOut": {"x": 0, "y": 1}
+    },
+    {
+      "id": 17,
+      "type": "ColorFilter",
+      "color": "Yellow",
+      "size": {"x": 1.22, "y": 0.12},
+      "initialPos": {"x": -0.25, "y": -1.1},
+      "solutionPos": {"x": -0.25, "y": -1.1},
+      "initialAngleDeg": 90,
+      "solutionAngleDeg": 90,
+      "interactive": true,
+      "constraints": {
+        "moveMode": "Rail",
+        "canRotate": false,
+        "railStart": {"x": -0.25, "y": -2.85},
+        "railEnd": {"x": -0.25, "y": -0.84}
+      },
+      "refractiveIndex": 1.5
     }
   ],
   "obstacles": [
     {
       "id": 40,
-      "position": {"x": -0.35, "y": 0.95},
-      "size": {"x": 0.42, "y": 4.45},
+      "position": {"x": -2.15, "y": 0},
+      "size": {"x": 0.37, "y": 3.46},
       "angleDeg": 0
     }
   ],
@@ -93,8 +178,8 @@
   "hazards": [
     {
       "id": 90,
-      "position": {"x": 2.2, "y": 0.55},
-      "size": {"x": 0.60, "y": 0.60},
+      "position": {"x": 2.0, "y": 0.24},
+      "size": {"x": 0.6, "y": 0.6},
       "angleDeg": 0,
       "blocksLaser": true
     }
@@ -102,11 +187,60 @@
   "receivers": [
     {
       "id": 80,
-      "position": {"x": 5.0, "y": -2.0},
-      "size": {"x": 0.58, "y": 0.58},
+      "position": {"x": 4.8, "y": 0},
+      "size": {"x": 0.62, "y": 0.62},
       "requiredColor": "Red",
       "exactColor": true,
       "blocksLaser": true
+    }
+  ],
+  "routes": [
+    {
+      "name": "赤光直取",
+      "clue": "把红色滤色片移入上方的白色光束中。",
+      "via": [
+        12,
+        11,
+        13
+      ],
+      "overrides": []
+    },
+    {
+      "name": "叠色留红",
+      "clue": "让白光走下路，依次穿过黄色和品红色滤色片。",
+      "via": [
+        14,
+        17,
+        15,
+        16
+      ],
+      "overrides": [
+        {
+          "id": 10,
+          "position": {"x": -4.00100505, "y": 0},
+          "angleDeg": 135
+        },
+        {
+          "id": 11,
+          "position": {"x": 0.0, "y": 1.14},
+          "angleDeg": 90
+        },
+        {
+          "id": 13,
+          "position": {"x": 4.84949747, "y": 2.59949747},
+          "angleDeg": 110
+        },
+        {
+          "id": 16,
+          "position": {"x": 4.84949747, "y": -2.59949747},
+          "angleDeg": 45
+        },
+        {
+          "id": 17,
+          "position": {"x": -0.25, "y": -2.55},
+          "angleDeg": 90
+        }
+      ]
     }
   ]
 }

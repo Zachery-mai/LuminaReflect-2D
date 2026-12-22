@@ -1,5 +1,6 @@
 // Module 4: 关卡设计、界面与集成测试 (郝欣康)
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Lumina.GameplayLogic;
 using Lumina.LevelsUI;
@@ -295,11 +296,37 @@ namespace Lumina.Tests.PlayMode
             Assert.Less(report.MaxAngleErrorDeg,.05f);
         }
 
+        /// <summary>双锁关两条支路可任意先后点亮。单锁不放行，第二把锁生效后两扇门一起开启。</summary>
+        [TestCase(true), TestCase(false)]
+        public void CampaignRoutesBothLockOrders(bool topFirst)
+        {
+            var loader = root.AddComponent<LevelLoader>();
+            loader.LoadLevel(9);
+            void SetBranch(bool top)
+            {
+                foreach (var o in sim.Optics.Where(o=>top ? o.OpticId==10 || o.OpticId==11 : o.OpticId==12 || o.OpticId==13))
+                    CampaignUIScreenTests.DragPose(o,o.SolutionPose);
+                Advance(60);
+            }
+            SetBranch(topFirst);
+            Assert.AreEqual(topFirst,sim.IsSwitchActive(60));
+            Assert.AreEqual(!topFirst,sim.IsSwitchActive(61));
+            Assert.IsTrue(sim.Gates.All(g=>!g.RequestedOpen));
+            Assert.IsFalse(sim.Rules.IsCleared);
+            SetBranch(!topFirst);
+            Assert.IsTrue(sim.Gates.All(g=>g.RequestedOpen));
+            foreach (var o in sim.Optics.Where(o=>!o.Pose.Near(o.SolutionPose)))
+                CampaignUIScreenTests.DragPose(o,o.SolutionPose);
+            Advance(60);
+            Assert.IsTrue(sim.Rules.IsCleared);
+        }
+
         [Test]
         public void TestAll12LevelsSolvabilityRegression()
         {
             var loader = root.AddComponent<LevelLoader>();
             int victories = 0;
+            int expected = 0;
             var previousMode = Physics2D.simulationMode;
             sim.OnLevelCleared += CountVictory;
             try
@@ -311,33 +338,59 @@ namespace Lumina.Tests.PlayMode
                     sim.Backend = backend;
                     for (int id = 1; id <= 12; id++)
                     {
-                        string label = $"L{id:00} {backend}";
-                        int before = victories;
                         loader.LoadLevel(id);
-                        AdvanceCampaign(label);
-                        Assert.IsFalse(sim.Rules.IsCleared,label + " 初始态");
-                        Assert.AreEqual(before,victories,label + " 初始态发出通关事件");
-                        Assert.IsTrue(sim.Receivers.Any(r => !r.IsCharged),label);
-                        Assert.IsNotNull(loader.ShowHint(),label + " 应显示参考姿态");
-                        sim.ApplySolutionForValidation();
-                        AdvanceCampaign(label);
-                        Assert.IsTrue(sim.Rules.IsCleared,label + " 参考解");
-                        Assert.AreEqual(before + 1,victories,label + " 通关事件次数");
-                        ValidateTargets(loader.Current,sim.LastResult,label);
-                        ValidateCoatings(loader.Current,sim.LastResult,label);
-                        var report = sim.CompareEngines();
-                        Assert.IsTrue(report.TopologyMatches,label);
-                        Assert.Less(report.MaxPositionError,.02f,label);
-                        Assert.Less(report.MaxAngleErrorDeg,.05f,label);
-                        TestContext.WriteLine($"{label}：反射 {sim.LastResult.Stats.ReflectionCount}，段 {sim.LastResult.Segments.Count}，目标 {sim.Receivers.Count}，最大交点误差 {report.MaxPositionError:G4}，最大角度误差 {report.MaxAngleErrorDeg:G4}°");
-                        loader.ResetLevel();
-                        Assert.IsFalse(sim.Rules.LastClear.HasValue,label + " 历史结算快照");
-                        Assert.IsFalse(sim.Rules.IsCleared || sim.Rules.UsedHint,label);
-                        Assert.IsTrue(sim.Receivers.All(r => r.ChargeProgress == 0),label);
-                        Assert.AreEqual(before + 1,victories,label + " 重置不应重复结算");
+                        var data = loader.Current;
+                        var coated = new HashSet<int>();
+                        int count = data.routes?.Length ?? 0;
+                        expected += Math.Max(1,count);
+                        for (int index = 0; index < Math.Max(1,count); index++)
+                        {
+                            var route = count == 0 ? null : data.routes[index];
+                            string label = $"L{id:00} {backend} {route?.name}";
+                            int before = victories;
+                            AdvanceCampaign(label);
+                            Assert.IsFalse(sim.Rules.IsCleared,label + " 初始态");
+                            Assert.AreEqual(before,victories,label + " 初始态发出通关事件");
+                            Assert.IsTrue(sim.Receivers.Any(r => !r.IsCharged),label);
+                            if (route != null) loader.SelectHintRoute(index);
+                            Assert.IsNotNull(loader.ShowHint(),label + " 应显示参考姿态");
+                            loader.ResetLevel();
+                            if (route == null) sim.ApplySolutionForValidation();
+                            else
+                            {
+                                foreach (var o in sim.Optics)
+                                {
+                                    var goal = route.Pose(o.OpticId,o.SolutionPose);
+                                    if (!o.Pose.Near(goal)) CampaignUIScreenTests.DragPose(o,goal);
+                                }
+                            }
+                            AdvanceCampaign(label);
+                            Assert.IsTrue(sim.Rules.IsCleared,label + " 参考解");
+                            Assert.AreEqual(before + 1,victories,label + " 通关事件次数");
+                            Assert.IsFalse(sim.AnyHazardTriggered || sim.LastResult.Stats.WasTruncated,label);
+                            if (route != null)
+                            {
+                                Assert.AreEqual(index,RouteResult.Measure(data,sim.LastResult).Index,label);
+                                Assert.AreEqual(3,sim.Rules.LastClear.Value.Stars,label);
+                            }
+                            ValidateTargets(data,sim.LastResult,label);
+                            ValidateCoatings(data,sim.LastResult,label,coated);
+                            var report = sim.CompareEngines();
+                            Assert.IsTrue(report.TopologyMatches,label);
+                            Assert.Less(report.MaxPositionError,.02f,label);
+                            Assert.Less(report.MaxAngleErrorDeg,.05f,label);
+                            TestContext.WriteLine($"{label}：反射 {sim.LastResult.Stats.ReflectionCount}，段 {sim.LastResult.Segments.Count}，目标 {sim.Receivers.Count}，最大交点误差 {report.MaxPositionError:G4}，最大角度误差 {report.MaxAngleErrorDeg:G4}°");
+                            loader.ResetLevel();
+                            Assert.IsFalse(sim.Rules.LastClear.HasValue,label + " 历史结算快照");
+                            Assert.IsFalse(sim.Rules.IsCleared || sim.Rules.UsedHint,label);
+                            Assert.IsTrue(sim.Receivers.All(r => r.ChargeProgress == 0),label);
+                            Assert.AreEqual(before + 1,victories,label + " 重置不应重复结算");
+                        }
+                        foreach (var mirror in data.optics.Where(o=>o.type=="PlaneMirror" || o.type=="BeamSplitter"))
+                            Assert.IsTrue(coated.Contains(mirror.id),$"L{id:00} {backend} 所有路线均未验证镜 {mirror.id} 的设计入射面");
                     }
                 }
-                Assert.AreEqual(24,victories);
+                Assert.AreEqual(expected,victories);
             }
             finally
             {
@@ -382,14 +435,23 @@ namespace Lumina.Tests.PlayMode
             }
         }
 
-        private void ValidateCoatings(LevelData level, RayTraceResult trace, string label)
+        private void ValidateCoatings(LevelData level, RayTraceResult trace, string label, HashSet<int> coated)
         {
             foreach (var mirror in level.optics.Where(o => o.type == "PlaneMirror" || o.type == "BeamSplitter"))
             {
                 var surface = sim.Surfaces.First(s => s.SurfaceId == mirror.id);
+                // 同一面可调镜在不同路线有不同镀膜方向。分别验算当次所有反射，跨路线累计覆盖设计姿态。
+                foreach (var incident in trace.Segments.Where(s=>s.DidHit && s.HitSurfaceId==mirror.id && s.HitSurfaceType==surface.SurfaceType))
+                {
+                    var expected = OpticalMath.Reflect(incident.Direction,incident.HitNormal);
+                    Assert.IsTrue(trace.Segments.Any(s=>s.ParentSegmentId==incident.SegmentId &&
+                        s.BounceIndex>incident.BounceIndex && Vector2.Dot(s.Direction,expected)>.99999f),
+                        label + " 实际反射支方向错误 " + mirror.id);
+                }
                 var hit = trace.Segments.FirstOrDefault(s => s.DidHit && s.HitSurfaceId == mirror.id &&
                     s.HitSurfaceType == surface.SurfaceType && Vector2.Dot(s.Direction,mirror.referenceIn) > .99999f);
-                Assert.IsTrue(hit.DidHit,label + " 未命中镜 " + mirror.id + " 的设计入射面");
+                if (!hit.DidHit || Mathf.Abs(Mathf.DeltaAngle(surface.transform.eulerAngles.z,mirror.solutionAngleDeg))>.01f) continue;
+                coated.Add(mirror.id);
                 Assert.Less(Vector2.Dot(hit.Direction,surface.ReflectiveNormal),0,label + " 击中镜背");
                 Near((mirror.referenceOut-mirror.referenceIn).normalized,surface.ReflectiveNormal,.00002f,label + " 镀膜方向");
                 Assert.IsTrue(trace.Segments.Any(s => s.ParentSegmentId == hit.SegmentId &&

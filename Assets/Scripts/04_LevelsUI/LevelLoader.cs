@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Lumina.LevelsUI
 {
-    /// <summary>先在停用的根节点组装光学元件，再整体交换；支持 12 关战役、训练营、星穹秘境、无尽与背包自由摆放。</summary>
+    /// <summary>先在停用的根节点组装光学元件，再整体交换；支持双布局基础关、试炼、远征、训练营、无尽与背包自由摆放。</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(SceneVisualStyler), typeof(OpticalInputController))]
     public sealed class LevelLoader : MonoBehaviour
     {
@@ -20,6 +20,8 @@ namespace Lumina.LevelsUI
         }
 
         public LevelData Current { get; private set; }
+        public IVoyage Voyage { get; private set; }
+        public int HintRoute { get; private set; }
         public LaserSimulationManager Simulation => GetComponent<LaserSimulationManager>();
         public SceneVisualStyler Styler => GetComponent<SceneVisualStyler>();
         public IReadOnlyList<InventorySlot> Inventory => inventory;
@@ -48,8 +50,11 @@ namespace Lumina.LevelsUI
                 case PlayModeKind.Tutorial:
                     LoadLevelData(TutorialAcademyCatalog.Read(flow.CurrentSubIndex));
                     break;
-                case PlayModeKind.Astral:
-                    LoadLevelData(AstralModeCatalog.Read(flow.CurrentSubIndex));
+                case PlayModeKind.Voyage:
+                    LoadLevelData(VoyageCatalog.Read(flow.CurrentSubIndex));
+                    break;
+                case PlayModeKind.Trial:
+                    LoadLevelData(TrialCatalog.Read(flow.CurrentSubIndex, flow.TrialPhase));
                     break;
                 case PlayModeKind.Endless:
                     LoadLevelData(EndlessLevelGenerator.Generate(flow.EndlessStreak, flow.EndlessSeed));
@@ -58,7 +63,8 @@ namespace Lumina.LevelsUI
                     LoadLevelData(flow.CustomEditorLevel ?? LevelEditorController.CreateBlankStarter());
                     break;
                 default:
-                    LoadLevel(flow.CurrentLevel);
+                    if (flow.IsRift) LoadLevelData(CampaignLayout.Rift(flow.CurrentLevel));
+                    else LoadLevel(flow.CurrentLevel);
                     break;
             }
         }
@@ -71,6 +77,8 @@ namespace Lumina.LevelsUI
 
         private void ReleaseLayout()
         {
+            EndMission();
+            if (TryGetComponent<LaserSimulationManager>(out var sim)) sim.Challenge = null;
             inventory.Clear();
             if (!layout) return;
             var old = layout;
@@ -88,21 +96,54 @@ namespace Lumina.LevelsUI
             next.SetActive(false);
             next.transform.SetParent(transform, false);
             var slots = new List<InventorySlot>();
-            try { Assemble(next.transform, data, slots); }
+            // 编辑时展示背包元件的投放点，允许直接拖动。试玩时仍由玩家从背包取出。
+            bool draft=flow && flow.ActiveMode==PlayModeKind.Editor &&
+                (!TryGetComponent<LevelEditorController>(out var editor) || !editor.IsTest(data));
+            try { Assemble(next.transform, data, slots, draft); }
             catch { Destroy(next); throw; }
 
             ReleaseLayout();
             layout = next;
             Current = data;
+            HintRoute = 0;
             inventory.AddRange(slots);
             layout.SetActive(true);
-            Simulation.Rules.ParMoves = Mathf.Max(1, data.parMoves);
+            bool trial = flow && flow.ActiveMode == PlayModeKind.Trial;
+            if (flow && flow.Learning && flow.CurrentSubIndex==TutorialAcademyCatalog.BlindLesson)
+                Simulation.Challenge=new OpticalChallenge(Simulation,ChallengeRule.Blind);
+            if (trial) Simulation.Challenge = new OpticalChallenge(Simulation, TrialCatalog.Rule(flow.CurrentSubIndex));
+            if (flow && TryGetComponent<CameraJuiceController>(out var juice))
+            {
+                var input = GetComponent<OpticalInputController>();
+                var cam = input.WorldCamera ? input.WorldCamera : Camera.main;
+                if (cam && cam.TryGetComponent<OpticalBenchFraming>(out var framing))
+                {
+                    var halfSize = framing.FrameBoard(flow.ActiveMode == PlayModeKind.Editor, juice);
+                    if (TryGetComponent<BeamSegmentPool>(out var beams)) beams.VisibleHalfSize = halfSize;
+                    if (TryGetComponent<CGMathOverlayRenderer>(out var overlay))
+                        overlay.MeasurementArea = new Rect(-halfSize, 2f * halfSize);
+                }
+            }
             ResetLevel();
+        }
+
+        private void EndMission()
+        {
+            if (Voyage == null) return;
+            if (TryGetComponent<LaserSimulationManager>(out var sim)) sim.Mission=null;
+            Voyage.Dispose();
+            Voyage=null;
         }
 
         public void ResetLevel()
         {
             if (Current == null) return;
+            EndMission();
+            if (TryGetComponent<LaserBeamRenderer>(out var renderer))
+            {
+                renderer.StopReplay();
+                renderer.StarCorePhase = flow && flow.IsCore ? flow.TrialPhase : 0;
+            }
             // 将所有从背包摆出的元件回收回背包，保持自由摆放关卡的初始干净态。
             foreach (var slot in inventory)
             {
@@ -112,7 +153,13 @@ namespace Lumina.LevelsUI
                 go.SetActive(false);
                 Destroy(go);
             }
+            Simulation.Rules.ParMoves = Mathf.Max(1, Current.parMoves);
             Simulation.ResetAllOpticsToInitial();
+            if (flow && flow.VoyageIndex>0)
+            {
+                Voyage = VoyageCatalog.Start(flow.VoyageIndex, Simulation, flow.Save.VoyageTrailStyle);
+                Simulation.Mission = Voyage;
+            }
             Physics2D.SyncTransforms();
             InventoryChanged?.Invoke();
             LevelLoaded?.Invoke(Current);
@@ -164,8 +211,26 @@ namespace Lumina.LevelsUI
             return false;
         }
 
-        /// <summary>复用美术模块的位移加边缘转动距离度量，只显示一个最偏离参考解的元件。</summary>
-        public InteractableOptic ShowHint() => Current == null ? null : Styler.ShowHint();
+        /// <summary>切换提示时保留全部光学状态、撤销记录和通关资格。</summary>
+        public void SelectHintRoute(int index)
+        {
+            if (Current?.routes == null || index < 0 || index >= Current.routes.Length)
+                throw new ArgumentOutOfRangeException(nameof(index));
+            HintRoute = index;
+            Styler.ClearHint();
+        }
+
+        /// <summary>复用美术模块的位移加边缘转动距离度量，只显示一个最偏离选定解的元件。</summary>
+        public InteractableOptic ShowHint()
+        {
+            if (Current == null) return null;
+            if (Voyage is VoyageSurvey survey) return Styler.ShowHintFor(survey.Guide);
+            if (Voyage is VoyageEcho echo) return echo.Hint(this);
+            if (Voyage is VoyageClimax climax) return Styler.ShowHintFor(climax.Guide);
+            if (Current.routes == null || Current.routes.Length == 0) return Styler.ShowHint();
+            var route = Current.routes[HintRoute];
+            return Styler.ShowHintFor(optic => route.Pose(optic.OpticId,optic.SolutionPose));
+        }
 
         internal static GameObject Element(Transform parent, string name, Vector2 world, float angle)
         {
@@ -196,6 +261,7 @@ namespace Lumina.LevelsUI
             Vector2 pos = overridePos ?? o.initialPos;
             var s = Surface(root, o.id, type, pos, o.initialAngleDeg, o.size, poly, o.interactive);
             s.SurfaceColor = LevelCatalog.ColorOf(o.color, LaserColor.White);
+            s.Reflectivity = o.reflectivity;
             if (type == OpticalSurfaceType.RefractiveBlock)
             {
                 s.RefractiveIndex = o.refractiveIndex > 0 ? o.refractiveIndex : 1.5f;
@@ -229,7 +295,7 @@ namespace Lumina.LevelsUI
             return optic;
         }
 
-        private static void Assemble(Transform root, LevelData data, List<InventorySlot> slots)
+        internal static void Assemble(Transform root, LevelData data, List<InventorySlot> slots, bool draft=false)
         {
             if (data.emitters != null)
             {
@@ -246,7 +312,7 @@ namespace Lumina.LevelsUI
             {
                 foreach (var o in data.optics)
                 {
-                    if (o.fromInventory)
+                    if (o.fromInventory && !draft)
                     {
                         slots.Add(new InventorySlot { Spec = o });
                         continue;

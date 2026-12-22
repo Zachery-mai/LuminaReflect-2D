@@ -64,10 +64,11 @@ namespace Lumina.Editor
         }
 
         /// <summary>从中性开关、关闭门和零充能分别推进开局与参考解。调用者可以直接传入测试关卡。</summary>
-        public static LevelValidationReport Evaluate(LevelData level)
+        public static LevelValidationReport Evaluate(LevelData level, int routeIndex = 0)
         {
             if (level == null) throw new ArgumentNullException(nameof(level));
-            return new LevelValidationReport { Initial = TracePose(level, false), Solution = TracePose(level, true) };
+            var route = level.routes != null && level.routes.Length > 0 ? level.routes[routeIndex] : null;
+            return new LevelValidationReport { Initial = TracePose(level, false), Solution = TracePose(level, true, route) };
         }
 
         [MenuItem("Tools/LuminaReflect/2. Validate All 12 Levels (Math & Constraints)")]
@@ -82,15 +83,24 @@ namespace Lumina.Editor
                 try
                 {
                     LevelData data = LevelJsonValidator.Read(id);
-                    var report = Evaluate(data);
-                    if (!report.Passed) failures++;
-                    table.AppendLine().Append($"{name} {data.title} | {(report.Passed ? "PASS" : "FAIL")} | " +
-                        $"{report.Initial.EverCleared} | {report.Solution.Targets.Count(t => t.Satisfied)}/{report.Solution.Targets.Length} | " +
-                        $"{report.Solution.Trace.Stats.TotalSegments} | {report.Solution.Trace.Stats.ReflectionCount} | " +
-                        string.Join(", ", report.Solution.Targets.Select(t => $"#{t.Id} {t.HitColor}")));
-                    if (!report.Passed)
+                    int count = data.routes?.Length ?? 0;
+                    bool failed = false;
+                    for (int route = 0; route < Math.Max(1,count); route++)
                     {
-                        var details = new StringBuilder(name).Append(' ').Append(data.title);
+                        var report = Evaluate(data,route);
+                        var trace = report.Solution.Trace;
+                        string caption = name + " " + data.title + (count > 0 ? " · " + data.routes[route].name : "");
+                        bool identified = count == 0 || RouteResult.Measure(data,trace).Index == route;
+                        bool passed = report.Passed && identified && !trace.Stats.WasTruncated;
+                        table.AppendLine().Append($"{caption} | {(passed ? "PASS" : "FAIL")} | " +
+                            $"{report.Initial.EverCleared} | {report.Solution.Targets.Count(t => t.Satisfied)}/{report.Solution.Targets.Length} | " +
+                            $"{trace.Stats.TotalSegments} | {trace.Stats.ReflectionCount} | " +
+                            string.Join(", ", report.Solution.Targets.Select(t => $"#{t.Id} {t.HitColor}")));
+                        if (passed) continue;
+                        failed = true;
+                        var details = new StringBuilder(caption);
+                        if (!identified) details.AppendLine(" 光路识别条件与到靶分支不一致");
+                        if (trace.Stats.WasTruncated) details.AppendLine(" 光路超出追踪预算");
                         AppendPose(details, "参考解", report.Solution);
                         AppendPose(details, "初始态", report.Initial);
                         if (report.Initial.EverCleared) AppendFirstClear(details, "初始态误通关", report.Initial);
@@ -98,6 +108,7 @@ namespace Lumina.Editor
                             AppendFirstClear(details, "参考解暂态通关", report.Solution);
                         diagnostics.Add(details.ToString());
                     }
+                    if (failed) failures++;
                 }
                 catch (Exception error)
                 {
@@ -168,7 +179,7 @@ namespace Lumina.Editor
             public int SurfaceId { get; }
             public OpticalSurfaceType SurfaceType { get; }
             public LaserColor SurfaceColor { get; }
-            public float Reflectivity => RayTraceSettings.DefaultReflectivity;
+            public float Reflectivity { get; set; } = RayTraceSettings.DefaultReflectivity;
             public float RefractiveIndex { get; }
             public bool IsDoubleSided => SurfaceType == OpticalSurfaceType.BeamSplitter;
             public Vector2 ReflectiveNormal { get; }
@@ -252,18 +263,24 @@ namespace Lumina.Editor
         private static LaserColor ColorOf(string text, LaserColor fallback) =>
             string.IsNullOrEmpty(text) ? fallback : EnumName<LaserColor>(text);
 
-        private static PoseReport TracePose(LevelData level, bool solution)
+        private static PoseReport TracePose(LevelData level, bool solution, CampaignRoute route = null)
         {
             var shapes = new List<IOpticalSurface>();
             foreach (var o in level.optics)
             {
                 if (o.fromInventory && !solution) continue;
+                var pose = new OpticPose(o.initialPos,o.initialAngleDeg);
+                if (solution && o.interactive)
+                {
+                    pose = new OpticPose(o.solutionPos,o.solutionAngleDeg);
+                    if (route != null) pose = route.Pose(o.id,pose);
+                }
                 shapes.Add(new Surface(o.id, EnumName<OpticalSurfaceType>(o.type),
-                    solution && o.interactive ? o.solutionPos : o.initialPos,
-                    solution && o.interactive ? o.solutionAngleDeg : o.initialAngleDeg, o.size, o.polygon,
+                    pose.Position, pose.AngleDeg, o.size, o.polygon,
                     ColorOf(o.color, LaserColor.White), o.refractiveIndex > 0f ? o.refractiveIndex : 1.5f, true,
                     o.isDispersive, o.dispersionStrength > 0f ? o.dispersionStrength : .09f, o.linkId,
-                    o.gravityStrength, o.eventHorizonRadius, o.influenceRadius, o.curvatureRadius, o.isConcave, o.amplificationFactor));
+                    o.gravityStrength, o.eventHorizonRadius, o.influenceRadius, o.curvatureRadius, o.isConcave, o.amplificationFactor)
+                    { Reflectivity = o.reflectivity });
             }
             Surface AddBody(ObstacleData item, OpticalSurfaceType type, bool blocks = true)
             {
